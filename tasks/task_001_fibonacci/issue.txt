@@ -1,0 +1,5 @@
+fibonacci() returns wrong values for inputs of 2 or more.
+
+For example, fibonacci(2) returns 2 but should return 1, and fibonacci(5)
+returns 16 but should return 5. fibonacci(0) and fibonacci(1) return the
+correct values (0 and 1).

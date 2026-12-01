@@ -1,0 +1,18 @@
+{
+  "task_id": "task_001_fibonacci",
+  "source_file": "source_file.py",
+  "bug_category": "wrong_recursive_argument",
+  "hint_in_source": true,
+  "fail_to_pass": [
+    "test_fibonacci_small_input",
+    "test_fibonacci_large_input"
+  ],
+  "pass_to_pass": [
+    "test_fibonacci_negative_input",
+    "test_fibonacci_base_case",
+    "test_binary_search",
+    "test_binary_search_missing_target",
+    "test_binary_search_empty_list"
+  ],
+  "split": "train"
+}

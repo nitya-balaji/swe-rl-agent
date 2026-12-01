@@ -1,0 +1,24 @@
+# scratch work
+scratch/
+
+# Python clutter
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+
+# virtual environments
+venv/
+.venv/
+
+# notebooks
+.ipynb_checkpoints/
+
+# training outputs (these go to Google Drive, not Git)
+checkpoints/
+runs/
+*.safetensors
+*.bin
+
+# secrets
+.env
