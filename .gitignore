@@ -22,3 +22,6 @@ runs/
 
 # secrets
 .env
+
+# other
+pytest.ini
