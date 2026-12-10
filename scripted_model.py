@@ -5,7 +5,7 @@ FIXED_FILE = Path(__file__).parent / "tasks" / "task_001_fibonacci" / "fixed" / 
 
 def scripted_model(messages):
     """A fake model for testing the harness. It ignores what the messages say
-    and replies with a fixed script, based on how many turns it has taken"""
+    and replies with a fixed script, based on how many turns it has taken."""
     turns_so_far = sum(1 for m in messages if m["role"] == "assistant")
 
     if turns_so_far == 0:
@@ -13,6 +13,10 @@ def scripted_model(messages):
 
     if turns_so_far == 1:
         fixed = FIXED_FILE.read_text()
+        # the file may not end with a newline; without one, EOF would be glued
+        # onto the last line of code and MockEnv would reject the write
+        if not fixed.endswith("\n"):
+            fixed += "\n"
         return (
             "The recursion uses n-1 twice. Fixing it.\n"
             "```bash\n"
