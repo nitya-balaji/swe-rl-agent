@@ -28,7 +28,7 @@ Rules:
 - Only these commands work. You cannot run code or tests, and you cannot create new files.
 - You have at most {MAX_TURNS} turns. The final state of the files is graded by hidden tests."""
 
-
+# initial message sent to model
 def initial_messages(task_path):
     """The starting conversation for one task: the rules, then that task's bug report."""
     issue_text = (Path(task_path) / "issue.txt").read_text()
@@ -36,7 +36,7 @@ def initial_messages(task_path):
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": issue_text},
     ]
-
+# extract only the command from the model's response
 def extract_command(response):
     # search from the beginning of the response and return the position where the opening fence starts
     start = response.find("```bash") 
@@ -49,6 +49,7 @@ def extract_command(response):
     out = response[cmd_start:end].strip() # take the command itself and strip newlines on either side
     return out
 
+# run the full rollout
 def run_rollout(task_path, model):                     # take the model
     env = MockEnv(task_path)                           # a fresh env for this task
     messages = initial_messages(task_path)             # system prompt + issue text
@@ -62,7 +63,7 @@ def run_rollout(task_path, model):                     # take the model
             output = "No command found. Reply with exactly one bash block."  
         else:
             output = env.run(command)                  # keep the output
-            if output == "":
+            if output == "": # e.g. when we have a successful write, output == ""
                 output = "(no output)"
 
         messages.append({"role": "user", "content": output})       # record the output
