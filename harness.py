@@ -194,7 +194,11 @@ def run_rollout(task_path, model):
 
         messages.append({"role": "user", "content": output})       # record the output
 
-    return {"messages": messages, "patch": env.patch()}
+    return {
+        "messages": messages,          # the full conversation (for the mask and log prob)
+        "patch": env.patch(),          # what changed (for reading, and the leaky reward)
+        "files": dict(env.files),      # the final files (for the grader)
+    }
 
 
 if __name__ == "__main__":

@@ -1,4 +1,6 @@
-from tasks.task_001_fibonacci.buggy.source_file import binary_search, fibonacci
+# imports whichever source_file.py sits next to this file (the grader puts the
+# agent's version here) — don't change this to a full path
+from source_file import binary_search, fibonacci
 import pytest
 
 def test_fibonacci_negative_input():
