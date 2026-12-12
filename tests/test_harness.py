@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from harness import MAX_TURNS, extract_command, run_rollout
+from harness import MAX_TURNS, extract_command, run_rollout, truncate_after_first_command
 from scripted_model import scripted_model
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -42,7 +42,7 @@ def test_extract_unclosed_block_returns_none():
 # ---------- parser: other fence styles ----------
 
 def test_extract_plain_fence_without_tag():
-    # what the model wrote in the Colab run: a fence with no language tag
+    # what the 0.5B model wrote in an earlier Colab run: a fence with no language tag
     assert extract_command("```\nls\n```") == "ls"
 
 
@@ -60,8 +60,37 @@ def test_extract_skips_python_block():
 
 
 def test_extract_only_python_block_returns_none():
-    # what the model wrote in turn 1 of the Colab run: code, not a command
+    # what the 0.5B model wrote in turn 1 of an earlier Colab run: code, not a command
     assert extract_command("Fixed version:\n```python\ndef fibonacci(n):\n    pass\n```") is None
+
+
+# ---------- truncating replies ----------
+
+MULTI_TURN_REPLY = (
+    "Turn 1:\nLet me read it.\n```bash\ncat source_file.py\n```\n"
+    "Turn 2:\nFixing it.\n```bash\nls\n```"
+)
+
+
+def test_truncate_keeps_only_first_command():
+    assert truncate_after_first_command(MULTI_TURN_REPLY) == (
+        "Turn 1:\nLet me read it.\n```bash\ncat source_file.py\n```"
+    )
+
+
+def test_truncate_without_block_is_unchanged():
+    assert truncate_after_first_command("I'm done.") == "I'm done."
+
+
+def test_rollout_stores_truncated_reply():
+    # a model that writes several imagined turns in one reply, like the 1.5B did
+    def multi_turn_model(messages):
+        return MULTI_TURN_REPLY
+
+    rollout = run_rollout(TASK, multi_turn_model)
+    first_reply = rollout["messages"][2]["content"]
+    assert "Turn 2" not in first_reply
+    assert first_reply.endswith("```")
 
 
 # ---------- full rollout with the scripted (oracle) model ----------

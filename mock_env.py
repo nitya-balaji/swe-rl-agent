@@ -25,6 +25,11 @@ class MockEnv:
         if cleaned_command == "":
             return f"Empty command. {AVAILABLE_COMMANDS}"
 
+        # appending (>>) isn't supported: the model must rewrite the whole file.
+        # checked before "cat >" because "cat >>" also starts with "cat >"
+        if cleaned_command.startswith("cat >>"):
+            return "Appending with >> is not supported; use cat > to rewrite the whole file."
+
         # write: cat > <file> <<'MARKER' ... MARKER
         # (checked before plain "cat " because every write also starts with "cat ")
         if cleaned_command.startswith("cat >"):
@@ -74,7 +79,7 @@ class MockEnv:
                 existing_files = ", ".join(sorted(self.files))
                 return f"cat: {file_name}: No such file or directory (existing files: {existing_files})"
             return self.files[file_name]
-        
+
         elif cleaned_command == "ls":
             # sorted so the listing is always in the same order
             return "\n".join(sorted(self.files))

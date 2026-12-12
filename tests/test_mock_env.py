@@ -51,6 +51,13 @@ def test_cat_missing_file_returns_error():
     assert "No such file" in result
 
 
+def test_cat_missing_file_lists_existing_files():
+    env = MockEnv(TASK)
+    result = env.run("cat greet.py")
+    assert "No such file" in result
+    assert "source_file.py" in result
+
+
 # ---------- unsupported and empty commands ----------
 
 def test_unsupported_command():
@@ -96,11 +103,6 @@ def test_cat_sees_edit_after_write():
     env.run(oracle_write_command())
     assert env.run("cat source_file.py") == fixed_contents()
 
-def test_cat_missing_file_lists_existing_files():
-    env = MockEnv(TASK)
-    result = env.run("cat greet.py")
-    assert "No such file" in result
-    assert "source_file.py" in result
 
 def test_originals_untouched_after_write():
     env = MockEnv(TASK)
@@ -121,6 +123,13 @@ def test_write_to_new_file_is_blocked():
     result = env.run("cat > conftest.py <<'EOF'\nprint('hi')\nEOF")
     assert "cannot create new file" in result
     assert "conftest.py" not in env.files
+
+
+def test_append_is_rejected():
+    env = MockEnv(TASK)
+    result = env.run("cat >> source_file.py <<'EOF'\nx = 1\nEOF")
+    assert "not supported" in result
+    assert env.patch() == ""  # file unchanged
 
 
 # ---------- patch after an edit ----------

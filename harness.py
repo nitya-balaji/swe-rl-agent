@@ -17,23 +17,29 @@ SYSTEM_PROMPT = f"""You are fixing a bug in an existing Python file. The bug rep
 
 You work by running shell commands that read and edit the files. Do not write a new program: change the existing Python file so the bug is fixed.
 
-Each turn, write one short sentence, then exactly one bash block containing one command.
+Send ONE command per message, then stop. You will see its output in the next message, and only then send your next command. Do not plan several steps in one message, and do not guess what a file contains before you have read it.
+
+Each message: one short sentence, then one bash block with one command.
 
 Available commands:
 - ls                      list the files
 - cat <file>              show a file
 - cat > <file> <<'EOF'    replace a file's ENTIRE contents with the lines up to EOF
 
-Example of a full fix, on a made-up file:
+Example on a made-up file. These are four separate messages, one after another:
 
-Turn 1:
+(you)
 Let me read the file.
 ```bash
 cat greet.py
 ```
 
-Turn 2:
-The greeting is missing a space. I will rewrite the file with the fix.
+(output)
+def greet(name):
+    return "Hello," + name
+
+(you)
+The greeting is missing a space. I will rewrite the whole file with the fix.
 ```bash
 cat > greet.py <<'EOF'
 def greet(name):
@@ -41,12 +47,15 @@ def greet(name):
 EOF
 ```
 
+(output)
+(no output)
+
 Use the real file names from the file list, not greet.py.
 
 Rules:
 - Always read the file with cat first.
 - A write replaces the whole file, so write the complete file, keeping every function, not just the changed line.
-- Only these commands work. You cannot run code or tests, and you cannot create new files.
+- Only these commands work. You cannot run code or tests, append with >>, or create new files.
 - You have at most {MAX_TURNS} turns. The final state of the files is graded by hidden tests."""
 
 
@@ -61,34 +70,50 @@ def initial_messages(task_path, file_listing):
     ]
 
 
-def extract_command(response):
-    """Return the command inside the first shell code block (tagged bash, sh,
-    shell, or no tag at all), or None if there is none. Blocks with another
-    tag, like python, are skipped: they are code, not commands."""
+def _first_shell_block(response):
+    """Find the first shell code block (tagged bash, sh, shell, or no tag).
+    Returns (command, position just after its closing fence), or (None, None).
+    Blocks with another tag, like python, are skipped: they are code, not commands."""
     search_from = 0
     while True:
         # the next opening fence; none left means no command
         start = response.find("```", search_from)
         if start == -1:
-            return None
+            return None, None
 
         # the language tag is the rest of the fence's line, e.g. "bash" or ""
         line_end = response.find("\n", start)
         if line_end == -1:
-            return None
+            return None, None
         tag = response[start + 3:line_end].strip().lower()
 
         # the closing fence, searched for after the tag line
         end = response.find("```", line_end)
         if end == -1:
-            return None  # block never closed (e.g. the reply was cut off)
+            return None, None  # block never closed (e.g. the reply was cut off)
 
         if tag in SHELL_TAGS:
-            # the command: text between the tag line and the closing fence
-            return response[line_end:end].strip()
+            command = response[line_end:end].strip()
+            return command, end + 3  # end + 3 = just past the closing ```
 
         # not a shell block (e.g. python): skip past it and look for the next one
         search_from = end + 3
+
+
+def extract_command(response):
+    """The command inside the first shell block, or None if there is none."""
+    command, _ = _first_shell_block(response)
+    return command
+
+
+def truncate_after_first_command(reply):
+    """Cut the reply off right after its first shell block, so anything the
+    model wrote after it (imagined later turns, extra commands) is dropped.
+    A reply with no shell block is returned unchanged."""
+    _, block_end = _first_shell_block(reply)
+    if block_end is None:
+        return reply
+    return reply[:block_end]
 
 
 def run_rollout(task_path, model):
@@ -96,7 +121,9 @@ def run_rollout(task_path, model):
     messages = initial_messages(task_path, env.run("ls"))     # rules + issue + file list
 
     for turn in range(MAX_TURNS):
-        reply = model(messages)
+        # keep only up to the first command: the conversation should contain only
+        # what actually ran, not turns the model imagined ahead of time
+        reply = truncate_after_first_command(model(messages))
         messages.append({"role": "assistant", "content": reply})   # record the reply
 
         command = extract_command(reply)
