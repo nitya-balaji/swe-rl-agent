@@ -1,79 +1,108 @@
-from pathlib import Path
 import difflib
+from pathlib import Path
+
+# shown to the model whenever it sends something we can't run, so it knows how to recover
+AVAILABLE_COMMANDS = "Available commands: ls, cat <file>, cat > <file> <<'EOF' ... EOF"
+
+
 class MockEnv:
     def __init__(self, task):
         # load the buggy/ files into self.files, and keep a separate copy in self.originals
         self.task = task
         self.files = {}
-        buggy_folder = Path(self.task)/"buggy"
-        
+        buggy_folder = Path(self.task) / "buggy"
         for file in buggy_folder.iterdir():
             if not file.is_file():
                 continue
             self.files[file.name] = file.read_text()
         self.originals = self.files.copy()
-        
+
     def run(self, command):
+        # take a command string and return an output string (never crash, never return None)
         cleaned_command = str(command).strip()
+
+        # an empty bash block: nothing to run (and nothing to show in the error)
+        if cleaned_command == "":
+            return f"Empty command. {AVAILABLE_COMMANDS}"
+
+        # write: cat > <file> <<'MARKER' ... MARKER
+        # (checked before plain "cat " because every write also starts with "cat ")
         if cleaned_command.startswith("cat >"):
-            split_lines = cleaned_command.splitlines() #cuts each \n in cleaned_command and gives a list (one item per line)
-            if "<<" not in str(split_lines[0]):
+            # one item per line: [0] = instructions, middle = new content, last = end marker
+            split_lines = cleaned_command.splitlines()
+
+            # a write must use a heredoc (<<) to supply the new content
+            if "<<" not in split_lines[0]:
                 return "the write needs a heredoc"
-            end_marker = str(split_lines[0]).split("<<")[1].strip("'\" ") # gets the end marker from the first item in split_lines
+
+            # end marker = text after <<, without quotes or spaces (e.g. EOF)
+            end_marker = split_lines[0].split("<<")[1].strip("'\" ")
             if end_marker == "":
                 return "missing heredoc marker after <<"
-            file_name = str(split_lines[0]).split(">")[1].split("<<")[0].strip() # get the file name that is needed based on what is in the cleaned version of the command (in this case split_lines)
-            # creating new files are intentionally blocked to avoid opening a reward hacking route
+
+            # file name = text between > and <<
+            file_name = split_lines[0].split(">")[1].split("<<")[0].strip()
+
+            # creating new files is intentionally blocked: tasks only need edits to
+            # existing files, the error helps the model fix typos, and it closes a
+            # reward-hacking route (e.g. a conftest.py that changes how tests run)
             if file_name not in self.files:
                 existing_files = ", ".join(sorted(self.files))
                 return f"cannot create new file {file_name} (existing files: {existing_files})"
-            if end_marker != split_lines[-1].strip(): # checking if last line is the end marker before using it in file_content (in case model's reply got cut off halfway)
+
+            # the last line must be the end marker; otherwise the reply may have been
+            # cut off, so reject it rather than write a half-finished file
+            if end_marker != split_lines[-1].strip():
                 return f"end marker '{end_marker}' not found; file left unchanged"
+
+            # new content = lines between the first line and the marker, each ending
+            # in a newline (so the file ends with one, like a real file)
             file_content = "".join(f"{line}\n" for line in split_lines[1:-1])
-            self.files[file_name] = file_content #overwrite the file in memory (originals stays untouched for the patch)
-            return "" # real bash prints nothing after a successful write
-                   
-                 
-        # "cat " with a space: only match real cat commands (cat <file>) -> not words that merely start with "cat" like "catalog"
-        elif cleaned_command.startswith("cat "): 
+
+            # overwrite the file in memory (originals stay untouched for the patch)
+            self.files[file_name] = file_content
+
+            # real bash prints nothing after a successful write
+            return ""
+
+        # "cat " with a space: only match real cat commands (cat <file>),
+        # not words that merely start with "cat" like "catalog"
+        elif cleaned_command.startswith("cat "):
             file_name = cleaned_command.removeprefix("cat").strip()
             if file_name not in self.files:
                 return f"cat: {file_name}: No such file or directory"
             return self.files[file_name]
-        
+
         elif cleaned_command == "ls":
-            out = "\n".join(sorted(self.files))
-            return out
-        
+            # sorted so the listing is always in the same order
+            return "\n".join(sorted(self.files))
+
         else:
-            return f"{cleaned_command}: Command is not supported"
-        
+            # error first, then only the command's first line, so a long script
+            # isn't echoed back to the model and the error isn't buried at the end
+            first_line = cleaned_command.splitlines()[0]
+            return f"Command not supported: {first_line}. {AVAILABLE_COMMANDS}"
+
     def patch(self):
-        # return a unified diff (like `git diff`) of everything the agent changed (an empty string means no changes)
+        # return a unified diff (like `git diff`) of everything the agent changed;
+        # an empty string means no changes
         diff_parts = []
 
         # sorted so the patch always lists files in the same order (deterministic)
-        for file_name in sorted(self.originals): 
+        for file_name in sorted(self.originals):
             # keepends=True keeps each line's "\n", which difflib expects
             old_lines = self.originals[file_name].splitlines(keepends=True)
             new_lines = self.files[file_name].splitlines(keepends=True)
 
-           
             diff = difflib.unified_diff(
-                #old_lines and new_lines is the actual content to compare
-                old_lines,
-                new_lines,
-                 # a/ and b/ labels are the git format, so the grader can apply it later
-                 # fromfile and tofile are "before" and "after" labels (---/+++) 
-                 # --- marks the old side (self.originals[file_name])
-                 # +++ marks the new side (self.files[file_name])
-                 # diff compares the actual content within both files (which is why old_lines and new_lines are used)
-                fromfile=f"a/{file_name}", 
-                tofile=f"b/{file_name}", 
+                old_lines,                   # the actual content to compare: before
+                new_lines,                   # and after
+                fromfile=f"a/{file_name}",   # --- label: the old side (self.originals)
+                tofile=f"b/{file_name}",     # +++ label: the new side (self.files)
             )
 
-            # diff results in separate lines (produced one at a time), so this combines those lines into one string (if nothing is changed it adds "") and then appends that string into diff_parts
+            # unified_diff yields lines one at a time; join them into one string.
+            # an unchanged file yields nothing, so it adds "" here automatically
             diff_parts.append("".join(diff))
-            
-        # runs after the entire loop and combines every item in the diff_parts list into one string with nothing in btwn
+
         return "".join(diff_parts)
