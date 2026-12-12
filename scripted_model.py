@@ -1,12 +1,16 @@
 from pathlib import Path
 
+from harness import TASK_START
+
 FIXED_FILE = Path(__file__).parent / "tasks" / "task_001_fibonacci" / "fixed" / "source_file.py"
 
 
 def scripted_model(messages):
     """A fake model for testing the harness. It ignores what the messages say
     and replies with a fixed script, based on how many turns it has taken."""
-    turns_so_far = sum(1 for m in messages if m["role"] == "assistant")
+    # count only the agent's own replies: the few-shot example before TASK_START
+    # also contains assistant messages, and those aren't turns this model took
+    turns_so_far = sum(1 for m in messages[TASK_START:] if m["role"] == "assistant")
 
     if turns_so_far == 0:
         return "Let me read the code.\n```bash\ncat source_file.py\n```"

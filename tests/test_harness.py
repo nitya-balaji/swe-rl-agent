@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from harness import MAX_TURNS, extract_command, run_rollout, truncate_after_first_command
+from harness import (
+    MAX_TURNS,
+    TASK_START,
+    extract_command,
+    initial_messages,
+    run_rollout,
+    truncate_after_first_command,
+)
 from scripted_model import scripted_model
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -9,7 +16,28 @@ TASK = REPO_ROOT / "tasks" / "task_001_fibonacci"
 FIXED_LINE = "    return fibonacci(n-1) + fibonacci(n-2)"
 
 
-# ---------- parser: bash blocks ----------
+# ---------- starting conversation ----------
+
+def test_initial_messages_structure():
+    messages = initial_messages(TASK, "source_file.py")
+    assert len(messages) == TASK_START
+    assert messages[0]["role"] == "system"
+    # the real task comes last, after the example
+    assert messages[-1]["role"] == "user"
+    assert messages[-1]["content"].startswith("Now the real task.")
+    assert "source_file.py" in messages[-1]["content"]
+
+
+def test_example_assistant_messages_use_fenced_commands():
+    messages = initial_messages(TASK, "source_file.py")
+    example_replies = [m for m in messages[:TASK_START] if m["role"] == "assistant"]
+    assert len(example_replies) == 2
+    for reply in example_replies:
+        assert "```bash" in reply["content"]
+        assert extract_command(reply["content"]) is not None
+
+
+# ---------- parser: fenced blocks ----------
 
 def test_extract_simple_command():
     reply = "Let me read the code.\n```bash\ncat source_file.py\n```"
@@ -17,9 +45,12 @@ def test_extract_simple_command():
 
 
 def test_extract_multiline_heredoc():
-    # the scripted model's second reply (it has taken one turn already)
-    reply = scripted_model([{"role": "assistant", "content": ""}])
-    command = extract_command(reply)
+    # the scripted model's second reply: build a conversation where it has taken one turn
+    messages = initial_messages(TASK, "source_file.py") + [
+        {"role": "assistant", "content": "first turn"},
+        {"role": "user", "content": "output"},
+    ]
+    command = extract_command(scripted_model(messages))
     assert command.startswith("cat > source_file.py <<'EOF'")
     assert command.endswith("EOF")
     assert FIXED_LINE in command
@@ -64,6 +95,41 @@ def test_extract_only_python_block_returns_none():
     assert extract_command("Fixed version:\n```python\ndef fibonacci(n):\n    pass\n```") is None
 
 
+# ---------- parser: bare commands (no fence) ----------
+
+def test_extract_bare_ls():
+    assert extract_command("ls") == "ls"
+
+
+def test_extract_bare_cat():
+    assert extract_command("cat source_file.py") == "cat source_file.py"
+
+
+def test_extract_bare_command_list_takes_first_line():
+    # what the 1.5B model wrote in run 2: several bare commands in one reply
+    reply = "ls\ncat source_file.py\ngit add source_file.py\ngit commit -m 'fix'"
+    assert extract_command(reply) == "ls"
+
+
+def test_extract_bare_write_stops_at_end_marker():
+    # what the 1.5B model wrote in run 1: a bare write followed by copied junk
+    reply = (
+        "cat > source_file.py <<'EOF'\n"
+        "def fibonacci(n):\n"
+        "    return fibonacci(n-1) + fibonacci(n-2)\n"
+        "EOF\n"
+        "```\n"
+        "\n"
+        "(output)\n"
+        "(no output)"
+    )
+    command = extract_command(reply)
+    assert command.startswith("cat > source_file.py <<'EOF'")
+    assert command.endswith("EOF")
+    assert "(output)" not in command
+    assert "(output)" not in truncate_after_first_command(reply)
+
+
 # ---------- truncating replies ----------
 
 MULTI_TURN_REPLY = (
@@ -88,7 +154,7 @@ def test_rollout_stores_truncated_reply():
         return MULTI_TURN_REPLY
 
     rollout = run_rollout(TASK, multi_turn_model)
-    first_reply = rollout["messages"][2]["content"]
+    first_reply = rollout["messages"][TASK_START]["content"]
     assert "Turn 2" not in first_reply
     assert first_reply.endswith("```")
 
@@ -102,8 +168,8 @@ def test_scripted_rollout_produces_fix():
 
 def test_rollout_message_count():
     rollout = run_rollout(TASK, scripted_model)
-    # system + issue, then one assistant reply and one output per turn
-    assert len(rollout["messages"]) == 2 + 2 * MAX_TURNS
+    # starting conversation, then one assistant reply and one output per turn
+    assert len(rollout["messages"]) == TASK_START + 2 * MAX_TURNS
 
 
 def test_no_command_gets_a_message():
