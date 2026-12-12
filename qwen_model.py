@@ -1,7 +1,7 @@
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL_NAME = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+MODEL_NAME = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 
 
 class QwenModel:
