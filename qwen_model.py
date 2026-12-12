@@ -1,7 +1,32 @@
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    StoppingCriteria,
+    StoppingCriteriaList,
+)
+
+from harness import command_is_complete
 
 MODEL_NAME = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+
+
+class StopAfterFirstCommand(StoppingCriteria):
+    """Asked by generate() after every new token: stop once the reply contains a
+    complete first command. Then the tokens the model generated are exactly what
+    the transcript keeps (nothing generated is cut off afterward), which matters
+    when we train on those tokens."""
+
+    def __init__(self, tokenizer, prompt_length):
+        self.tokenizer = tokenizer
+        self.prompt_length = prompt_length   # so we look at the reply only, not the prompt
+
+    def __call__(self, input_ids, scores, **kwargs):
+        new_ids = input_ids[0, self.prompt_length:]
+        reply_so_far = self.tokenizer.decode(new_ids, skip_special_tokens=True)
+        done = command_is_complete(reply_so_far)
+        # one True/False per sequence in the batch (newer transformers expect a tensor)
+        return torch.tensor([done], device=input_ids.device)
 
 
 class QwenModel:
@@ -30,6 +55,10 @@ class QwenModel:
             messages, tokenize=False, add_generation_prompt=True
         )
         inputs = self.tokenizer(prompt_text, return_tensors="pt").to(self.device)
+        prompt_length = inputs["input_ids"].shape[1]
+
+        # stop as soon as the first command is complete
+        stopping = StoppingCriteriaList([StopAfterFirstCommand(self.tokenizer, prompt_length)])
 
         # no_grad: we're only generating here, not training, so skip gradient bookkeeping
         with torch.no_grad():
@@ -39,10 +68,10 @@ class QwenModel:
                 do_sample=True,                  # sampling, so rollouts differ (RL needs variety)
                 temperature=self.temperature,
                 pad_token_id=self.tokenizer.eos_token_id,
+                stopping_criteria=stopping,
             )
 
         # generate() returns prompt + reply; keep only the newly generated tokens
-        prompt_length = inputs["input_ids"].shape[1]
         new_ids = output_ids[0][prompt_length:]
         return self.tokenizer.decode(new_ids, skip_special_tokens=True)
 
@@ -51,7 +80,7 @@ if __name__ == "__main__":
     # quick manual check: one full rollout with the real model on task_001
     import time
 
-    from harness import run_rollout
+    from harness import TASK_START, run_rollout
 
     model = QwenModel()
     start = time.time()
@@ -61,6 +90,6 @@ if __name__ == "__main__":
     print("PATCH:")
     print(rollout["patch"] or "(empty patch)")
     print("\nCONVERSATION:")
-    for m in rollout["messages"][2:]:   # skip the system prompt and issue
+    for m in rollout["messages"][TASK_START:]:
         print(f"--- {m['role']} ---")
-        print(m["content"][:500])       # first 500 characters, to keep it readable
+        print(m["content"])

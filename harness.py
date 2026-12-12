@@ -156,6 +156,31 @@ def _find_command(response):
     return _fenced_command(response)
 
 
+def command_is_complete(text):
+    """True once text (a reply still being generated) contains a finished first
+    command, so generation can stop there. Used while the model is writing:
+    unlike _find_command, it must not treat a half-written command as done."""
+    offset = len(text) - len(text.lstrip())
+    body = text[offset:]
+    newline = body.find("\n")
+    first_line = (body if newline == -1 else body[:newline]).strip()
+
+    if first_line == "ls" or first_line.startswith("cat "):
+        if first_line.startswith("cat >"):
+            # a bare write is complete once its end-marker line has appeared
+            marker = first_line.split("<<")[1].strip("'\" ") if "<<" in first_line else ""
+            if not marker:
+                return newline != -1   # no heredoc: complete at the end of the line
+            return any(line.strip() == marker for line in body.splitlines()[1:])
+        # bare ls / cat <file>: complete only once the line has ended, so we don't
+        # stop at "cat source" while the model is still writing "cat source_file.py"
+        return newline != -1
+
+    # fenced: complete once a shell block's closing fence has appeared
+    _, end = _fenced_command(text)
+    return end is not None
+
+
 def extract_command(response):
     """The reply's first command, or None if it has none."""
     command, _ = _find_command(response)

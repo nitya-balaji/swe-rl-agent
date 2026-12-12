@@ -3,6 +3,7 @@ from pathlib import Path
 from harness import (
     MAX_TURNS,
     TASK_START,
+    command_is_complete,
     extract_command,
     initial_messages,
     run_rollout,
@@ -128,6 +129,42 @@ def test_extract_bare_write_stops_at_end_marker():
     assert command.endswith("EOF")
     assert "(output)" not in command
     assert "(output)" not in truncate_after_first_command(reply)
+
+
+# ---------- stopping generation: is the first command finished yet? ----------
+
+def test_complete_fenced_command():
+    assert not command_is_complete("Let me read it.\n```bash\ncat source_file.py\n")
+    assert command_is_complete("Let me read it.\n```bash\ncat source_file.py\n```")
+
+
+def test_complete_fenced_write_only_after_closing_fence():
+    partial = "Fixing it.\n```bash\ncat > source_file.py <<'EOF'\ndef f():\n    pass\nEOF\n"
+    assert not command_is_complete(partial)
+    assert command_is_complete(partial + "```")
+
+
+def test_complete_bare_cat_needs_end_of_line():
+    # don't stop at "cat source" while the model is still writing the file name
+    assert not command_is_complete("cat source")
+    assert not command_is_complete("cat source_file.py")
+    assert command_is_complete("cat source_file.py\n")
+
+
+def test_complete_bare_ls_needs_end_of_line():
+    assert not command_is_complete("ls")
+    assert command_is_complete("ls\n")
+
+
+def test_complete_bare_write_needs_end_marker():
+    partial = "cat > source_file.py <<'EOF'\ndef f():\n    pass\n"
+    assert not command_is_complete(partial)
+    assert command_is_complete(partial + "EOF")
+
+
+def test_not_complete_without_any_command():
+    assert not command_is_complete("Let me think about")
+    assert not command_is_complete("Here is the fix:\n```python\ndef f(): pass\n```")
 
 
 # ---------- truncating replies ----------
