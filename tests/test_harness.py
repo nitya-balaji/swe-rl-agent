@@ -9,7 +9,7 @@ TASK = REPO_ROOT / "tasks" / "task_001_fibonacci"
 FIXED_LINE = "    return fibonacci(n-1) + fibonacci(n-2)"
 
 
-# ---------- parser / extract_command -----
+# ---------- parser: bash blocks ----------
 
 def test_extract_simple_command():
     reply = "Let me read the code.\n```bash\ncat source_file.py\n```"
@@ -39,7 +39,32 @@ def test_extract_unclosed_block_returns_none():
     assert extract_command(reply) is None
 
 
-# ---------- full rollout with the scripted (oracle) model ------
+# ---------- parser: other fence styles ----------
+
+def test_extract_plain_fence_without_tag():
+    # what the model wrote in the Colab run: a fence with no language tag
+    assert extract_command("```\nls\n```") == "ls"
+
+
+def test_extract_sh_fence():
+    assert extract_command("Reading it.\n```sh\ncat source_file.py\n```") == "cat source_file.py"
+
+
+def test_extract_tag_is_case_insensitive():
+    assert extract_command("```Bash\nls\n```") == "ls"
+
+
+def test_extract_skips_python_block():
+    reply = "Here is the fix:\n```python\ndef f(): pass\n```\nNow:\n```bash\nls\n```"
+    assert extract_command(reply) == "ls"
+
+
+def test_extract_only_python_block_returns_none():
+    # what the model wrote in turn 1 of the Colab run: code, not a command
+    assert extract_command("Fixed version:\n```python\ndef fibonacci(n):\n    pass\n```") is None
+
+
+# ---------- full rollout with the scripted (oracle) model ----------
 
 def test_scripted_rollout_produces_fix():
     rollout = run_rollout(TASK, scripted_model)

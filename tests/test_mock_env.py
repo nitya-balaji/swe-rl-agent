@@ -96,6 +96,11 @@ def test_cat_sees_edit_after_write():
     env.run(oracle_write_command())
     assert env.run("cat source_file.py") == fixed_contents()
 
+def test_cat_missing_file_lists_existing_files():
+    env = MockEnv(TASK)
+    result = env.run("cat greet.py")
+    assert "No such file" in result
+    assert "source_file.py" in result
 
 def test_originals_untouched_after_write():
     env = MockEnv(TASK)

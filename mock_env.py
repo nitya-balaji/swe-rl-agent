@@ -70,9 +70,11 @@ class MockEnv:
         elif cleaned_command.startswith("cat "):
             file_name = cleaned_command.removeprefix("cat").strip()
             if file_name not in self.files:
-                return f"cat: {file_name}: No such file or directory"
+                # bash's wording, plus the real file names so the model can correct itself
+                existing_files = ", ".join(sorted(self.files))
+                return f"cat: {file_name}: No such file or directory (existing files: {existing_files})"
             return self.files[file_name]
-
+        
         elif cleaned_command == "ls":
             # sorted so the listing is always in the same order
             return "\n".join(sorted(self.files))
