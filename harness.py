@@ -202,11 +202,24 @@ def truncate_after_first_command(reply):
 def run_rollout(task_path, model):
     env = MockEnv(task_path)                                  # a fresh env for this task
     messages = initial_messages(task_path, env.run("ls"))     # rules + example + task
+    turns = []                                                # token records, one per turn
 
     for turn in range(MAX_TURNS):
+        result = model(messages)
+        if isinstance(result, dict):
+            # a model that also reports its tokens (QwenModel): keep them for training.
+            # prompt_ids = what it saw (mask 0), completion_ids = what it wrote (mask 1)
+            text = result["text"]
+            turns.append({
+                "prompt_ids": result["prompt_ids"],
+                "completion_ids": result["completion_ids"],
+            })
+        else:
+            text = result   # a text-only model (e.g. the scripted model): no token record
+
         # keep only up to the first command: the conversation should contain only
         # what actually ran, not turns the model imagined ahead of time
-        reply = truncate_after_first_command(model(messages))
+        reply = truncate_after_first_command(text)
         messages.append({"role": "assistant", "content": reply})   # record the reply
 
         command = extract_command(reply)
@@ -220,9 +233,10 @@ def run_rollout(task_path, model):
         messages.append({"role": "user", "content": output})       # record the output
 
     return {
-        "messages": messages,          # the full conversation (for the mask and log prob)
+        "messages": messages,          # the full conversation, as text
         "patch": env.patch(),          # what changed (for reading, and the leaky reward)
         "files": dict(env.files),      # the final files (for the grader)
+        "turns": turns,                # per-turn token records (for the log prob); [] for text-only models
     }
 
 

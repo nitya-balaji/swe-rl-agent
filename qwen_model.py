@@ -30,8 +30,8 @@ class StopAfterFirstCommand(StoppingCriteria):
 
 
 class QwenModel:
-    """The real model, in the same shape as scripted_model:
-    call it with a list of messages and it returns a reply string."""
+    """The real model. Call it with a list of messages; it returns a dict with
+    the reply text plus the exact tokens it saw and generated (for training)."""
 
     def __init__(self, model_name=MODEL_NAME, temperature=0.8, max_new_tokens=512):
         # use the GPU if there is one (Colab); otherwise fall back to the CPU
@@ -73,7 +73,16 @@ class QwenModel:
 
         # generate() returns prompt + reply; keep only the newly generated tokens
         new_ids = output_ids[0][prompt_length:]
-        return self.tokenizer.decode(new_ids, skip_special_tokens=True)
+
+        return {
+            "text": self.tokenizer.decode(new_ids, skip_special_tokens=True),
+            # exact tokens the model was given this turn: mask 0 (not trained on).
+            # .tolist() moves them off the GPU as plain Python lists, to save GPU memory
+            "prompt_ids": inputs["input_ids"][0].tolist(),
+            # exact tokens it generated, including an end-of-message token if it
+            # produced one (deciding when to stop is a choice too): mask 1 (trained on)
+            "completion_ids": new_ids.tolist(),
+        }
 
 
 if __name__ == "__main__":
@@ -89,6 +98,10 @@ if __name__ == "__main__":
 
     print("PATCH:")
     print(rollout["patch"] or "(empty patch)")
+    print("\nTURNS (token counts):")
+    for i, turn in enumerate(rollout["turns"]):
+        print(f"turn {i}: {len(turn['prompt_ids'])} prompt tokens, "
+              f"{len(turn['completion_ids'])} completion tokens")
     print("\nCONVERSATION:")
     for m in rollout["messages"][TASK_START:]:
         print(f"--- {m['role']} ---")

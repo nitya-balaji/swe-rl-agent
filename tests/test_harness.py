@@ -216,3 +216,30 @@ def test_no_command_gets_a_message():
         if m["role"] == "assistant" and m["content"] == "I'm done."
     )
     assert messages[done_index + 1]["content"].startswith("No command found")
+
+
+# ---------- token records (for training) ----------
+
+def test_text_only_model_records_no_turns():
+    # the scripted model returns plain strings, so there are no tokens to record
+    rollout = run_rollout(TASK, scripted_model)
+    assert rollout["turns"] == []
+
+
+def test_token_model_records_one_turn_per_call():
+    # a fake model that reports tokens like QwenModel does. Its "prompt ids" are just
+    # 0..n-1 for n messages, so we can check each turn saw the right-sized conversation
+    def fake_token_model(messages):
+        return {
+            "text": "Let me read it.\n```bash\ncat source_file.py\n```",
+            "prompt_ids": list(range(len(messages))),
+            "completion_ids": [7, 8, 9],
+        }
+
+    rollout = run_rollout(TASK, fake_token_model)
+    turns = rollout["turns"]
+    assert len(turns) == MAX_TURNS
+    # turn 0 saw only the starting conversation; each later turn saw 2 more messages
+    for i, turn in enumerate(turns):
+        assert turn["prompt_ids"] == list(range(TASK_START + 2 * i))
+        assert turn["completion_ids"] == [7, 8, 9]
