@@ -5,7 +5,12 @@ import pytest
 # these tests need PyTorch: they run on Colab, and are skipped where torch isn't installed
 torch = pytest.importorskip("torch")
 
-from grpo import rollout_logprob, turn_logprob_sum  # noqa: E402
+from grpo import (  # noqa: E402
+    compute_advantages,
+    grpo_step,
+    rollout_logprob,
+    turn_logprob_sum,
+)
 
 VOCAB = 10
 
@@ -36,6 +41,8 @@ def slow_reference(model, prompt_ids, completion_ids):
         sequence.append(token)
     return total
 
+
+# ---------- step C: log probs ----------
 
 def test_matches_slow_reference():
     model = TinyLM()
@@ -83,3 +90,51 @@ def test_empty_completion_counts_nothing():
     turn_sum, count = turn_logprob_sum(model, [1, 2, 3], [])
     assert count == 0
     assert turn_sum.item() == 0.0
+
+
+# ---------- step D: advantages ----------
+
+def test_advantages_one_success_in_four():
+    # mean 0.25, population std ~0.433
+    advantages = compute_advantages([1.0, 0.0, 0.0, 0.0])
+    assert advantages[0] == pytest.approx(1.732, abs=1e-3)
+    assert advantages[1] == pytest.approx(-0.577, abs=1e-3)
+
+
+def test_advantages_sum_to_zero():
+    assert sum(compute_advantages([1.0, 0.0, 1.0, 0.5, 0.0])) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_equal_rewards_give_zero_advantages():
+    assert compute_advantages([1.0, 1.0, 1.0]) == [0.0, 0.0, 0.0]
+    assert compute_advantages([0.0, 0.0]) == [0.0, 0.0]
+
+
+# ---------- step E: one update ----------
+
+GOOD = {"turns": [{"prompt_ids": [1, 2], "completion_ids": [3, 4]}]}
+BAD = {"turns": [{"prompt_ids": [1, 2], "completion_ids": [8, 9]}]}
+
+
+def test_update_raises_good_and_lowers_bad():
+    model = TinyLM()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.5)
+    rollouts = [GOOD, BAD]
+    advantages = compute_advantages([1.0, 0.0])   # +1 for GOOD, -1 for BAD
+
+    with torch.no_grad():
+        before = [rollout_logprob(model, r).item() for r in rollouts]
+    grpo_step(model, rollouts, advantages, optimizer)
+    with torch.no_grad():
+        after = [rollout_logprob(model, r).item() for r in rollouts]
+
+    assert after[0] > before[0]   # positive advantage: more likely
+    assert after[1] < before[1]   # negative advantage: less likely
+
+
+def test_zero_advantages_change_nothing():
+    model = TinyLM()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.5)
+    weights_before = model.out.weight.detach().clone()
+    grpo_step(model, [GOOD, BAD], [0.0, 0.0], optimizer)
+    assert torch.equal(model.out.weight, weights_before)

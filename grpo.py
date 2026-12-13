@@ -1,3 +1,5 @@
+import statistics
+
 import torch
 import torch.nn.functional as F
 
@@ -6,6 +8,8 @@ def model_device(model):
     """The device (cpu / cuda) the model's weights are on."""
     return next(model.parameters()).device
 
+
+# ---------- step C: log probs ----------
 
 def turn_logprob_sum(model, prompt_ids, completion_ids):
     """Log probs for ONE turn: run the model over prompt + completion once, and add
@@ -60,3 +64,74 @@ def rollout_logprob(model, rollout):
     if count == 0:
         raise ValueError("rollout has no completion tokens (was it made by a text-only model?)")
     return total / count
+
+
+# ---------- step D: advantages ----------
+
+def compute_advantages(rewards, eps=1e-6):
+    """Group-relative advantages: (reward - group mean) / group standard deviation.
+
+    Each rollout is judged against the others on the same task, so no critic network
+    is needed. If every reward is the same (std ~ 0), all advantages are 0: that group
+    has no signal, and the update will do nothing.
+    """
+    mean = statistics.fmean(rewards)
+    std = statistics.pstdev(rewards)     # population std of this group
+    if std < eps:
+        return [0.0 for _ in rewards]
+    return [(r - mean) / std for r in rewards]
+
+
+# ---------- step E: LoRA and one update ----------
+
+def add_lora(model, r=8, alpha=16, target_modules=("q_proj", "k_proj", "v_proj", "o_proj")):
+    """Wrap a Hugging Face model with a LoRA adapter and freeze everything else.
+
+    LoRA adds two small matrices to each target layer; only those are trained. The
+    second matrix starts at zero, so right after this call the model behaves exactly
+    as before. The adapter weights are kept in float32 even though the model is
+    float16 (peft does this by default), so tiny updates aren't rounded away.
+    """
+    from peft import LoraConfig, get_peft_model   # imported here so the rest works without peft
+
+    config = LoraConfig(
+        r=r,                              # rank: size of the small matrices
+        lora_alpha=alpha,                 # scaling of the adapter's contribution
+        target_modules=list(target_modules),
+        lora_dropout=0.0,                 # no dropout: keeps the before/after check deterministic
+        task_type="CAUSAL_LM",
+    )
+    peft_model = get_peft_model(model, config)
+    peft_model.print_trainable_parameters()
+    return peft_model
+
+
+def grpo_step(model, rollouts, advantages, optimizer):
+    """One GRPO update (REINFORCE with a group baseline, like the tutorial):
+
+        loss = sum over rollouts of  -(A_i * lp_i) / G
+
+    where A_i is rollout i's advantage, lp_i its average completion-token log prob,
+    and G the group size. Minimizing it raises lp where A > 0 and lowers it where A < 0.
+
+    To save GPU memory, backward() runs one turn at a time: lp_i = (sum over turns of
+    turn_sum) / count_i, so each turn contributes -(A_i / (G * count_i)) * turn_sum, and
+    gradients from all turns simply add up before the single optimizer step.
+    Returns the loss value (a float, for logging).
+    """
+    group_size = len(rollouts)
+    optimizer.zero_grad()
+    total_loss = 0.0
+
+    for rollout, advantage in zip(rollouts, advantages):
+        if advantage == 0:
+            continue    # contributes nothing to the loss
+        count = sum(len(t["completion_ids"]) for t in rollout["turns"])
+        for turn in rollout["turns"]:
+            turn_sum, _ = turn_logprob_sum(model, turn["prompt_ids"], turn["completion_ids"])
+            turn_loss = -(advantage / (group_size * count)) * turn_sum
+            turn_loss.backward()          # gradients accumulate across turns and rollouts
+            total_loss += turn_loss.item()
+
+    optimizer.step()                      # the only line that actually changes the weights
+    return total_loss
