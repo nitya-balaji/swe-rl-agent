@@ -1,0 +1,76 @@
+# Project notes
+
+## Design decisions
+
+- **Tasks:** one small Python file per task, standard library only, at least two functions.
+  Hidden tests (FAIL_TO_PASS + PASS_TO_PASS) import the module by bare name and are never
+  visible to the agent. Checked by `validate_tasks.py`.
+- **Environment (`MockEnv`):** files held in memory; commands `ls`, `cat <file>`,
+  `cat > <file> <<'EOF' ... EOF`. Creating new files is blocked (tasks only need edits, the
+  error helps the model fix typos, and it closes a reward-hacking route such as a
+  `conftest.py`). Appending with `>>` is rejected. Error messages put the error first and
+  list the available commands.
+- **Model:** started with Qwen2.5-Coder-0.5B-Instruct, but it couldn't follow the multi-turn
+  command format (0/10 patches after several prompt fixes). Switched to
+  **Qwen2.5-Coder-1.5B-Instruct**. Sampling temperature 0.8, max 512 new tokens,
+  MAX_TURNS = 4.
+- **Harness:** system prompt plus a few-shot example given as real chat messages; the parser
+  accepts bash/sh/shell/untagged fences and bare commands, and skips python blocks;
+  generation stops as soon as the first command is complete. Prompt and harness are
+  **frozen** from 2026-12-13 onward.
+- **Training records:** per-turn prompt_ids (mask 0) and completion_ids (mask 1), taken
+  straight from generation, with no re-tokenization.
+- **Grader:** final files plus hidden tests in a fresh temp folder, pytest in a subprocess,
+  30 s timeout, JUnit XML report. Anything not reported as passing counts as failed (so a
+  broken import scores 0 on every test).
+- **Rewards:**
+  - binary: 1 only if every test passes
+  - fraction: share of tests passing; **an empty patch scores 0** (otherwise doing nothing
+    already earns the PASS_TO_PASS share, 5/7 on task_001). Known weakness: a cosmetic edit
+    that fixes nothing still earns the PASS_TO_PASS share (0.71 on task_001).
+  - leaky: 1 for any non-empty patch (the "wrote a file" proxy)
+- **GRPO:** REINFORCE with a group baseline, advantage = (r - mean) / std, all zeros when the
+  rewards are equal (that step is skipped). LoRA r=8, alpha=16 on q/k/v/o (2.18M trainable
+  parameters, 0.14% of 1.5B), AdamW, lr 1e-4.
+
+## Results log
+
+- **2026-12-12** Base 1.5B on task_001 during development: 21/40 solved (52%) across four
+  batches of 10 (5, 6, 6, 4 — batch-to-batch noise).
+- **2026-12-13** One GRPO step check (group of 8, rewards 5x1 / 3x0): every rollout's
+  log prob moved in the direction of its advantage.
+- **2026-12-18** Overfit run on task_001 only: 30 steps, group 8, binary reward, lr 1e-4.
+  Solve rate 62% (steps 1-10) -> 91% (steps 21-30); 7 of 30 steps skipped (all 8 solved).
+  About 3.4 min per step.
+- **2026-12-18** Evaluation on task_001 (20 rollouts each, seed 1):
+  base 9/20 = 45% (95% CI 26-66%), trained 19/20 = 95% (95% CI 76-99%).
+  Non-overlapping intervals, but this is the training task: it shows the pipeline learns,
+  not that the model generalizes.
+
+## Failure modes seen so far (for the failure analysis)
+
+- writes the fix in a ```python block instead of using cat > (nothing changes)
+- rewrites the file unchanged, then claims it fixed the bug
+- deletes another function (binary_search) -> import error -> every test fails
+- write missing its EOF marker (rejected, file unchanged)
+- misdiagnoses the bug and "improves" a correct function
+- tries unsupported commands (python, git, running tests)
+- 0.5B only: copies the example's file name (greet.py), no code fences
+
+## Held-out rule (written before measuring the base model on all tasks)
+
+1. Never held out: task_001 (prompt and harness were tuned on it) and the two-bug tasks
+   016 and 017 (they stay in train so the fraction reward gets partial-credit signal).
+2. Group the remaining tasks by the base model's solve rate (10 rollouts each):
+   high (70%+), mid (30-70%), low (below 30%).
+3. Pick 2 tasks per group, all from different bug categories, at random with seed 0
+   among the eligible tasks. If a group has too few, take the missing pick from mid.
+4. Every held-out category must also appear at least once in train.
+Everything else is train (14 train / 6 held-out).
+
+## Ideas / to do
+
+- a `submit` command so successful rollouts end early (faster training)
+- 3 turns or groups of 6 if training is too slow
+- `torch_dtype` -> `dtype` in qwen_model.py (deprecation warning)
+- find what attached an adapter in Colab cell 5
