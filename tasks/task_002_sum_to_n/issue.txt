@@ -1,0 +1,4 @@
+sum_to_n() returns the wrong total.
+
+For example, sum_to_n(3) returns 3 but should return 6 (1 + 2 + 3), and
+sum_to_n(10) returns 45 instead of 55. sum_to_n(0) correctly returns 0.

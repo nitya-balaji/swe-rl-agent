@@ -1,0 +1,17 @@
+{
+  "task_id": "task_010_average",
+  "source_file": "grades.py",
+  "bug_category": "wrong_operator",
+  "hint_in_source": false,
+  "difficulty_guess": "easy",
+  "fail_to_pass": [
+    "test_average_with_fraction",
+    "test_average_of_grades"
+  ],
+  "pass_to_pass": [
+    "test_average_whole_number",
+    "test_highest",
+    "test_letter_grade"
+  ],
+  "split": "train"
+}

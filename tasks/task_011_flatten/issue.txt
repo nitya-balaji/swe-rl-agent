@@ -1,0 +1,4 @@
+flatten() doesn't flatten deeply nested lists.
+
+flatten([1, [2, [3, 4]]]) returns [1, 2, [3, 4]] instead of [1, 2, 3, 4].
+Lists nested only one level deep, like flatten([1, [2, 3], 4]), work.

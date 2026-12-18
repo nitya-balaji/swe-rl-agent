@@ -1,0 +1,5 @@
+is_palindrome() doesn't ignore case or punctuation.
+
+is_palindrome("Racecar") returns False, and so does
+is_palindrome("A man, a plan, a canal: Panama"), even though both should be
+True. is_palindrome("racecar") works.

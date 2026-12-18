@@ -1,0 +1,4 @@
+factorial() returns 0 for every input.
+
+factorial(5) returns 0 instead of 120, and choose(5, 2) crashes with a
+ZeroDivisionError instead of returning 10.

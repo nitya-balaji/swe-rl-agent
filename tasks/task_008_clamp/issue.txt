@@ -1,0 +1,4 @@
+clamp() returns the wrong value for most inputs.
+
+clamp(5, 0, 10) returns 0 instead of 5, and clamp(15, 0, 10) returns 0
+instead of 10. Values below the range, like clamp(-5, 0, 10), correctly give 0.

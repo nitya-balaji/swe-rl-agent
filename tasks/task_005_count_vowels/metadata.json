@@ -1,0 +1,18 @@
+{
+  "task_id": "task_005_count_vowels",
+  "source_file": "text_stats.py",
+  "bug_category": "wrong_constant",
+  "hint_in_source": false,
+  "difficulty_guess": "easy",
+  "fail_to_pass": [
+    "test_count_vowels_with_u",
+    "test_count_consonants_with_u"
+  ],
+  "pass_to_pass": [
+    "test_count_vowels_basic",
+    "test_count_vowels_uppercase",
+    "test_count_consonants_basic",
+    "test_empty_text"
+  ],
+  "split": "train"
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "task_007_reverse_words",
+  "source_file": "text_tools.py",
+  "bug_category": "wrong_argument",
+  "hint_in_source": false,
+  "difficulty_guess": "easy",
+  "fail_to_pass": [
+    "test_reverse_two_words",
+    "test_reverse_sentence"
+  ],
+  "pass_to_pass": [
+    "test_reverse_single_word",
+    "test_reverse_empty",
+    "test_word_count"
+  ],
+  "split": "train"
+}

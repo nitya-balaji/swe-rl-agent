@@ -1,0 +1,17 @@
+{
+  "task_id": "task_004_max_of_list",
+  "source_file": "stats_utils.py",
+  "bug_category": "wrong_initial_value",
+  "hint_in_source": false,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_max_all_negative",
+    "test_max_single_negative"
+  ],
+  "pass_to_pass": [
+    "test_max_positive",
+    "test_max_mixed",
+    "test_min"
+  ],
+  "split": "train"
+}

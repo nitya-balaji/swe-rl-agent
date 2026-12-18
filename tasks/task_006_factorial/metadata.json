@@ -1,0 +1,17 @@
+{
+  "task_id": "task_006_factorial",
+  "source_file": "math_utils.py",
+  "bug_category": "wrong_return",
+  "hint_in_source": true,
+  "difficulty_guess": "easy",
+  "fail_to_pass": [
+    "test_factorial_small",
+    "test_factorial_zero",
+    "test_choose"
+  ],
+  "pass_to_pass": [
+    "test_factorial_negative_raises",
+    "test_digit_sum"
+  ],
+  "split": "train"
+}

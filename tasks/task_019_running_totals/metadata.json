@@ -1,0 +1,16 @@
+{
+  "task_id": "task_019_running_totals",
+  "source_file": "accounts.py",
+  "bug_category": "off_by_one",
+  "hint_in_source": true,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_running_totals_example",
+    "test_single_amount"
+  ],
+  "pass_to_pass": [
+    "test_empty",
+    "test_final_balance"
+  ],
+  "split": "train"
+}

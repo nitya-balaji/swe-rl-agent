@@ -1,0 +1,16 @@
+{
+  "task_id": "task_018_mutable_default",
+  "source_file": "shopping.py",
+  "bug_category": "mutable_default",
+  "hint_in_source": false,
+  "difficulty_guess": "hard",
+  "fail_to_pass": [
+    "test_new_list_each_call",
+    "test_earlier_result_not_changed"
+  ],
+  "pass_to_pass": [
+    "test_add_to_given_list",
+    "test_total_price"
+  ],
+  "split": "train"
+}

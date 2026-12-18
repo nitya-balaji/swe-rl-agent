@@ -1,0 +1,17 @@
+{
+  "task_id": "task_014_word_counts",
+  "source_file": "word_freq.py",
+  "bug_category": "wrong_operator",
+  "hint_in_source": false,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_repeated_word",
+    "test_case_insensitive",
+    "test_most_common"
+  ],
+  "pass_to_pass": [
+    "test_unique_words",
+    "test_empty_text"
+  ],
+  "split": "train"
+}

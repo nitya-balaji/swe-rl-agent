@@ -1,0 +1,5 @@
+is_prime() gives wrong answers for small numbers.
+
+is_prime(1) returns True, but 1 is not a prime number, and is_prime(0) also
+returns True. is_prime(-7) crashes with a TypeError instead of returning False.
+Larger numbers like 7 and 9 are handled correctly.

@@ -1,0 +1,17 @@
+{
+  "task_id": "task_020_roman_to_int",
+  "source_file": "roman.py",
+  "bug_category": "wrong_comparison",
+  "hint_in_source": false,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_subtractive_numerals",
+    "test_additive_numerals",
+    "test_long_numeral"
+  ],
+  "pass_to_pass": [
+    "test_repeated_letters",
+    "test_is_valid_roman"
+  ],
+  "split": "train"
+}

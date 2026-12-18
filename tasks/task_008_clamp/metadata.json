@@ -1,0 +1,16 @@
+{
+  "task_id": "task_008_clamp",
+  "source_file": "ranges.py",
+  "bug_category": "wrong_function",
+  "hint_in_source": false,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_clamp_inside_range",
+    "test_clamp_above_range"
+  ],
+  "pass_to_pass": [
+    "test_clamp_below_range",
+    "test_in_range"
+  ],
+  "split": "train"
+}

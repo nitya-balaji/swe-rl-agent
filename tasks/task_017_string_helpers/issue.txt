@@ -1,0 +1,5 @@
+Two problems with the string helpers.
+
+capitalize_words("hello world") returns "HELLO WORLD" instead of
+"Hello World". truncate("abcdefghij", 6) returns "abcdef..." instead of
+"abc...": the result should be at most 6 characters long, "..." included.

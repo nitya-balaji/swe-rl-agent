@@ -1,0 +1,5 @@
+max_of_list() returns a number that isn't in the list.
+
+max_of_list([-5, -2, -9]) returns 0, but 0 isn't even in the list; it should
+return -2. Lists that contain positive numbers work, for example
+max_of_list([3, 7, 2]) correctly returns 7.

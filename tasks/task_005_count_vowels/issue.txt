@@ -1,0 +1,5 @@
+Vowel and consonant counts are wrong for some words.
+
+count_vowels("umbrella") returns 2, but the word has 3 vowels (u, e, a).
+count_consonants("tub") also returns 3 instead of 2. Words like "hello" are
+counted correctly.

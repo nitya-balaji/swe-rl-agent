@@ -1,0 +1,5 @@
+add_item() returns items from earlier calls.
+
+Calling add_item("apple") and then add_item("pear") gives ["apple", "pear"]
+for the second call instead of ["pear"]. Passing a list explicitly, like
+add_item("eggs", ["milk"]), works.

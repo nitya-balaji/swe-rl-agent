@@ -1,0 +1,18 @@
+{
+  "task_id": "task_016_temperature",
+  "source_file": "temperature.py",
+  "bug_category": "two_bugs",
+  "hint_in_source": true,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_c_to_f_freezing_point",
+    "test_c_to_f_boiling_point",
+    "test_f_to_c_boiling_point",
+    "test_f_to_c_body_temperature"
+  ],
+  "pass_to_pass": [
+    "test_f_to_c_freezing_point",
+    "test_is_freezing"
+  ],
+  "split": "train"
+}

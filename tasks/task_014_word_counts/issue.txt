@@ -1,0 +1,4 @@
+word_counts() counts every word only once.
+
+word_counts("the cat the dog the") says "the" appears 1 time instead of 3,
+and most_common("b a a") returns "b" instead of "a".

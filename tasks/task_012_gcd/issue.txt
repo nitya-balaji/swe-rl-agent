@@ -1,0 +1,4 @@
+gcd() always returns 0.
+
+gcd(12, 18) returns 0 instead of 6, and lcm(4, 6) crashes with a
+ZeroDivisionError instead of returning 12.

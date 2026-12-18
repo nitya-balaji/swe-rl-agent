@@ -1,0 +1,18 @@
+{
+  "task_id": "task_011_flatten",
+  "source_file": "nested.py",
+  "bug_category": "missing_recursion",
+  "hint_in_source": false,
+  "difficulty_guess": "hard",
+  "fail_to_pass": [
+    "test_flatten_two_levels",
+    "test_flatten_deep"
+  ],
+  "pass_to_pass": [
+    "test_flatten_already_flat",
+    "test_flatten_one_level",
+    "test_flatten_empty",
+    "test_depth"
+  ],
+  "split": "train"
+}

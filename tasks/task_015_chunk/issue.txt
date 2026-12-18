@@ -1,0 +1,5 @@
+chunk() drops items at the end.
+
+chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]] instead of
+[[1, 2], [3, 4], [5]], and chunk([1, 2], 5) returns [] instead of [[1, 2]].
+Lists that divide evenly, like chunk([1, 2, 3, 4], 2), work.

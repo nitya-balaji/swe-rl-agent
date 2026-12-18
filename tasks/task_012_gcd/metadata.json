@@ -1,0 +1,17 @@
+{
+  "task_id": "task_012_gcd",
+  "source_file": "number_theory.py",
+  "bug_category": "wrong_variable",
+  "hint_in_source": true,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_gcd",
+    "test_gcd_with_zero",
+    "test_lcm"
+  ],
+  "pass_to_pass": [
+    "test_divisors",
+    "test_divisors_of_prime"
+  ],
+  "split": "train"
+}

@@ -1,0 +1,4 @@
+roman_to_int() gives wrong numbers.
+
+roman_to_int("IV") returns 6 instead of 4, and roman_to_int("VI") returns -4
+instead of 6. Numerals made of one repeated letter, like "III", are correct.

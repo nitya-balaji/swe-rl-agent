@@ -1,0 +1,17 @@
+{
+  "task_id": "task_013_merge_sorted",
+  "source_file": "merging.py",
+  "bug_category": "missing_edge_case",
+  "hint_in_source": false,
+  "difficulty_guess": "hard",
+  "fail_to_pass": [
+    "test_merge_second_list_longer",
+    "test_merge_empty_first_list"
+  ],
+  "pass_to_pass": [
+    "test_merge_first_list_longer",
+    "test_merge_both_empty",
+    "test_is_sorted"
+  ],
+  "split": "train"
+}

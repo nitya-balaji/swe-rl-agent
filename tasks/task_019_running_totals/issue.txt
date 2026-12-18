@@ -1,0 +1,4 @@
+running_totals() is one step behind.
+
+running_totals([5, 10, -3]) returns [0, 5, 15] instead of [5, 15, 12], and
+running_totals([7]) returns [0] instead of [7].

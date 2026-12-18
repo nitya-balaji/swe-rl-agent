@@ -1,0 +1,5 @@
+average() drops the fractional part.
+
+average([1, 2]) returns 1 instead of 1.5, and average([90, 85, 80, 78])
+returns 83 instead of 83.25. Averages that come out to a whole number, like
+average([2, 4, 6]), are correct.

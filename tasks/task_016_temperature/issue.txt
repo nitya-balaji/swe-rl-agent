@@ -1,0 +1,4 @@
+Both temperature conversions give wrong results.
+
+celsius_to_fahrenheit(100) returns 148.0 instead of 212, and
+fahrenheit_to_celsius(212) returns 324.0 instead of 100.

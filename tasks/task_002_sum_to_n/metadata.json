@@ -1,0 +1,16 @@
+{
+  "task_id": "task_002_sum_to_n",
+  "source_file": "series.py",
+  "bug_category": "off_by_one",
+  "hint_in_source": false,
+  "difficulty_guess": "easy",
+  "fail_to_pass": [
+    "test_sum_to_n_small",
+    "test_sum_to_n_larger"
+  ],
+  "pass_to_pass": [
+    "test_sum_to_n_zero_and_negative",
+    "test_sum_of_squares"
+  ],
+  "split": "train"
+}

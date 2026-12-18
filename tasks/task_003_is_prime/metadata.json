@@ -1,0 +1,17 @@
+{
+  "task_id": "task_003_is_prime",
+  "source_file": "primes.py",
+  "bug_category": "missing_edge_case",
+  "hint_in_source": true,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_zero_and_one_are_not_prime",
+    "test_negative_numbers_are_not_prime"
+  ],
+  "pass_to_pass": [
+    "test_small_primes",
+    "test_composites",
+    "test_primes_up_to"
+  ],
+  "split": "train"
+}

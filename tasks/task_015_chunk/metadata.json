@@ -1,0 +1,17 @@
+{
+  "task_id": "task_015_chunk",
+  "source_file": "batching.py",
+  "bug_category": "off_by_one",
+  "hint_in_source": false,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_chunk_with_remainder",
+    "test_chunk_size_larger_than_list"
+  ],
+  "pass_to_pass": [
+    "test_chunk_exact",
+    "test_chunk_empty",
+    "test_unchunk"
+  ],
+  "split": "train"
+}

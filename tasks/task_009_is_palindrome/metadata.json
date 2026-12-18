@@ -1,0 +1,17 @@
+{
+  "task_id": "task_009_is_palindrome",
+  "source_file": "palindromes.py",
+  "bug_category": "wrong_variable",
+  "hint_in_source": true,
+  "difficulty_guess": "medium",
+  "fail_to_pass": [
+    "test_mixed_case",
+    "test_spaces_and_punctuation"
+  ],
+  "pass_to_pass": [
+    "test_simple_palindrome",
+    "test_not_palindrome",
+    "test_normalize"
+  ],
+  "split": "train"
+}
