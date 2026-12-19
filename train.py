@@ -18,7 +18,7 @@ DEFAULT_CONFIG = {
     "lr": 1e-4,              # learning rate for the LoRA weights
     "reward": "binary",      # which reward to train on: binary / fraction / leaky
     "seed": 0,               # for reproducibility
-    "checkpoint_every": 5,   # save a checkpoint to Drive every N steps
+    "checkpoint_every": 5,   # save a checkpoint every N steps
 }
 
 
@@ -99,7 +99,7 @@ def setup_training(qwen, run_dir, lr):
     import torch
     from peft import PeftModel
 
-    from grpo import add_lora
+    from grpo import add_lora, enable_memory_saving
 
     if isinstance(qwen.model, PeftModel):
         raise RuntimeError(
@@ -123,6 +123,9 @@ def setup_training(qwen, run_dir, lr):
         optimizer = torch.optim.AdamW(trainable, lr=lr)
         start_step = 0
         print("starting a new run")
+
+    enable_memory_saving(qwen.model)   # gradient checkpointing for the update (less GPU memory)
+    qwen.model.eval()                  # generation happens in evaluation mode
     return start_step, optimizer
 
 
@@ -130,8 +133,8 @@ def setup_training(qwen, run_dir, lr):
 
 def train(qwen, run_dir, config=None):
     """Run GRPO training. qwen is a loaded QwenModel (without LoRA); run_dir is a
-    folder (on Google Drive) for the config, log and checkpoints. Rerunning with the
-    same run_dir after a disconnect resumes from the last checkpoint."""
+    folder for the config, log and checkpoints. Rerunning with the same run_dir
+    after a disconnect resumes from the last checkpoint."""
     import torch
 
     from grpo import compute_advantages, grpo_step
@@ -192,6 +195,7 @@ def train(qwen, run_dir, config=None):
             save_checkpoint(run_dir, qwen.model, optimizer, step + 1)
             print(f"  checkpoint saved at step {step + 1}")
 
-        del group   # free the rollouts' token lists before the next step
+        del group                  # free the rollouts' token lists before the next step
+        torch.cuda.empty_cache()   # hand cached GPU memory back, so it doesn't pile up between steps
 
     return read_log(log_path)

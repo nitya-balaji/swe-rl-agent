@@ -31,9 +31,24 @@
   - leaky: 1 for any non-empty patch (the "wrote a file" proxy)
 - **GRPO:** REINFORCE with a group baseline, advantage = (r - mean) / std, all zeros when the
   rewards are equal (that step is skipped). LoRA r=8, alpha=16 on q/k/v/o (2.18M trainable
-  parameters, 0.14% of 1.5B), AdamW, lr 1e-4.
+  parameters, 0.14% of 1.5B), AdamW, lr 1e-4. Every training run starts from the same base
+  model with a fresh (empty) adapter.
+- **Memory (from 2026-12-19):** gradient checkpointing during the update (identical
+  gradients, slower update), backward() one turn at a time, `torch.cuda.empty_cache()`
+  after every step, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+- **Task schedule:** each training run shuffles the train tasks with the run's seed, goes
+  through them, reshuffles and repeats, so every task is visited about equally often and all
+  runs with the same seed see the same tasks in the same order.
 - **Task set:** 20 tasks (task_001 written by hand, 002-020 added 2026-12-18), 13 bug
-  categories, 2 two-bug tasks (016, 017) for partial credit, 6 with a hint in the source.
+  categories, 2 two-bug tasks (016, 017) for partial credit, 7 with a hint in the source.
+
+## Compute
+
+- Colab free tier (T4) until 2026-12-18, when its GPU usage limit was reached.
+- **Kaggle** (GPU T4 x2, only one GPU used) from 2026-12-19, running in the background with
+  "Save & Run All". Kaggle needs `pip uninstall torchao` before training: its old torchao
+  0.10.0 makes peft raise an ImportError when attaching LoRA (on Colab it was only a warning).
+  Library versions on Kaggle may differ slightly from Colab's.
 
 ## Results log
 
@@ -51,6 +66,12 @@
 - **2026-12-18** Base 1.5B on all 20 tasks (10 rollouts each, seeds 100+i): 87/200 = 43.5%.
   Per task from 0/10 (015, 017) to 9/10 (002, 004). Difficulty guesses were poor predictors
   (reverse_words "easy" 1/10; flatten "hard" 7/10). Results: base_all_tasks.json on Drive.
+- **2026-12-18** main_binary started on Colab; stopped at step 13 when Colab's GPU limit was
+  reached. Abandoned (runs/main_binary on Drive is not used).
+- **2026-12-19** main_binary restarted from step 0 on Kaggle. Version 1 failed before training
+  (torchao ImportError, fixed). Version 2 ran steps 1-15 (checkpoint at step 15), then ran
+  out of GPU memory at step 16 (task_020, long turns). Fixed with the memory changes above;
+  resuming from the step-15 checkpoint.
 
 ## Failure modes seen so far (for the failure analysis)
 
@@ -81,16 +102,28 @@ contain a single task (and the mid fallback was blocked the same way). Rule 4 is
 category to appear in train is too strict; held-out now tests generalization to new bug
 types). The same procedure, seed 0, was rerun.
 
-**Held-out tasks (6):** task_003_is_prime (80%), task_004_max_of_list (90%),
+**Held-out tasks (6) — the test set:** task_003_is_prime (80%), task_004_max_of_list (90%),
 task_006_factorial (50%), task_007_reverse_words (10%), task_018_mutable_default (50%),
 task_019_running_totals (20%) — base solve rates from the 10-rollout measurement.
 Mean base rate: held-out 50%, train 41%. Note: task_004 starts near the ceiling.
+There is no separate validation set: decisions so far were made on task_001 and the base
+measurement. Held-out results are not used to tune anything.
 
 **Train tasks (14):** 001, 002, 005, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 020.
+
+## Ablation plan
+
+Three runs on the 14 train tasks with identical settings (40 steps, group 8, lr 1e-4,
+seed 0, same task schedule), differing only in the training reward:
+binary (runs/main_binary — also the main result), fraction, leaky.
+All three are compared on the 6 held-out tasks with the binary metric (solve rate).
+Prediction (written before running): leaky's training reward rises fastest while its
+held-out solve rate doesn't improve; fraction may reward cosmetic edits.
 
 ## Ideas / to do
 
 - a `submit` command so successful rollouts end early (faster training)
-- 3 turns or groups of 6 if training is too slow
+- 3 turns or groups of 6 if training is too slow (would need a new base measurement)
 - `torch_dtype` -> `dtype` in qwen_model.py (deprecation warning)
 - find what attached an adapter in Colab cell 5
+- a Hugging Face token (HF_TOKEN) would silence the "unauthenticated requests" warning

@@ -29,12 +29,13 @@ def turn_logprob_sum(model, prompt_ids, completion_ids):
     # n completion tokens come from the n positions just BEFORE them: the last prompt
     # position up to the second-to-last position. Slicing from the end, -(n+1) to -1,
     # picks exactly those (and works whether the model returned all logits or only the last few).
+    # use_cache=False: no key/value cache is needed here (it's only for generating), so don't build one
     try:
         # newer transformers: ask for only the last n+1 positions' logits, which saves a lot of
         # memory (a full set is ~sequence length x 150k vocab)
-        logits = model(input_ids=ids, logits_to_keep=n + 1).logits
+        logits = model(input_ids=ids, logits_to_keep=n + 1, use_cache=False).logits
     except TypeError:
-        logits = model(input_ids=ids).logits
+        logits = model(input_ids=ids, use_cache=False).logits
     predicting_logits = logits[0, -(n + 1):-1, :]                     # shape (n, vocab)
 
     # float32 for a numerically safe log-softmax (the model itself runs in float16)
@@ -106,6 +107,15 @@ def add_lora(model, r=8, alpha=16, target_modules=("q_proj", "k_proj", "v_proj",
     return peft_model
 
 
+def enable_memory_saving(peft_model):
+    """Turn on gradient checkpointing: during the update, keep only some layers' activations
+    and recompute the rest during backward(). Much less GPU memory for long sequences, at the
+    cost of a slower update; the gradients are mathematically identical. Hugging Face only
+    applies it while the model is in training mode, which grpo_step switches on for the update."""
+    peft_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    peft_model.enable_input_require_grads()
+
+
 def grpo_step(model, rollouts, advantages, optimizer):
     """One GRPO update (REINFORCE with a group baseline, like the tutorial):
 
@@ -120,18 +130,26 @@ def grpo_step(model, rollouts, advantages, optimizer):
     Returns the loss value (a float, for logging).
     """
     group_size = len(rollouts)
+    was_training = model.training
+    model.train()     # training mode, so gradient checkpointing (if enabled) is active.
+                      # Qwen and our LoRA have no dropout, so this changes no numbers
     optimizer.zero_grad()
     total_loss = 0.0
 
-    for rollout, advantage in zip(rollouts, advantages):
-        if advantage == 0:
-            continue    # contributes nothing to the loss
-        count = sum(len(t["completion_ids"]) for t in rollout["turns"])
-        for turn in rollout["turns"]:
-            turn_sum, _ = turn_logprob_sum(model, turn["prompt_ids"], turn["completion_ids"])
-            turn_loss = -(advantage / (group_size * count)) * turn_sum
-            turn_loss.backward()          # gradients accumulate across turns and rollouts
-            total_loss += turn_loss.item()
+    try:
+        for rollout, advantage in zip(rollouts, advantages):
+            if advantage == 0:
+                continue    # contributes nothing to the loss
+            count = sum(len(t["completion_ids"]) for t in rollout["turns"])
+            for turn in rollout["turns"]:
+                turn_sum, _ = turn_logprob_sum(model, turn["prompt_ids"], turn["completion_ids"])
+                turn_loss = -(advantage / (group_size * count)) * turn_sum
+                turn_loss.backward()          # gradients accumulate across turns and rollouts
+                total_loss += turn_loss.item()
+                del turn_sum, turn_loss       # free this turn's tensors before the next one
 
-    optimizer.step()                      # the only line that actually changes the weights
+        optimizer.step()                      # the only line that actually changes the weights
+    finally:
+        model.train(was_training)             # back to evaluation mode for generating rollouts
+
     return total_loss
