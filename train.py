@@ -22,6 +22,32 @@ DEFAULT_CONFIG = {
 }
 
 
+# ---------- tasks ----------
+
+def tasks_in_split(split, tasks_dir="tasks"):
+    """Paths of all tasks whose metadata.json has the given split ("train" or "heldout")."""
+    found = []
+    for task in sorted(Path(tasks_dir).iterdir()):
+        metadata_file = task / "metadata.json"
+        if metadata_file.is_file() and json.loads(metadata_file.read_text())["split"] == split:
+            found.append(str(task))
+    return found
+
+
+def task_schedule(tasks, steps, seed):
+    """Which task each step trains on. Shuffle the task list, go through it, reshuffle, repeat:
+    every task is visited about equally often (unlike picking at random each step). Built from
+    the seed alone, so a resumed run continues the same schedule, and runs with the same seed
+    and tasks (e.g. the three reward ablation runs) see the same tasks in the same order."""
+    rng = random.Random(seed)
+    schedule = []
+    while len(schedule) < steps:
+        order = list(tasks)
+        rng.shuffle(order)
+        schedule.extend(order)
+    return schedule[:steps]
+
+
 # ---------- logging (one JSON record per line, so a crash never corrupts earlier steps) ----------
 
 def append_log(log_path, record):
@@ -119,13 +145,13 @@ def train(qwen, run_dir, config=None):
     start_step, optimizer = setup_training(qwen, run_dir, config["lr"])
     truncate_log(log_path, start_step)   # drop records of steps that will be redone
 
-    # seeds: offset by the start step, so a resumed run doesn't replay the same samples
-    rng = random.Random(config["seed"] + start_step)
+    schedule = task_schedule(config["tasks"], config["steps"], config["seed"])
+    # sampling seed: offset by the start step, so a resumed run doesn't replay the same samples
     torch.manual_seed(config["seed"] + start_step)
 
     for step in range(start_step, config["steps"]):
         started = time.time()
-        task = rng.choice(config["tasks"])
+        task = schedule[step]
 
         # 1-2. a group of rollouts with the current model, scored by the grader
         group, scores = [], []
@@ -156,8 +182,8 @@ def train(qwen, run_dir, config=None):
         }
         append_log(log_path, record)
         print(
-            f"step {step + 1}/{config['steps']} | mean reward {record['mean_reward']:.2f} | "
-            f"solved {sum(solved):.0f}/{len(solved)} | "
+            f"step {step + 1}/{config['steps']} | {Path(task).name:<26} | "
+            f"mean reward {record['mean_reward']:.2f} | solved {sum(solved):.0f}/{len(solved)} | "
             f"{'skipped (no signal)' if skipped else f'loss {loss:+.4f}'} | {record['seconds']}s"
         )
 
