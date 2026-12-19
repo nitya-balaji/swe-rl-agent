@@ -84,6 +84,14 @@
   per task 41/112 -> 50/112 (biggest gains on 013, 016, 009, 012). 015 and 017 at 0/8 after
   round 1 (5 of the 7 skipped steps were these two). Noisy (8 samples per visit): the
   held-out evaluation is the real test.
+- **2026-12-19** Held-out evaluation, main_binary vs base (20 rollouts per task, seed 1,
+  Kaggle notebook swe-rl-agent-eval, output eval/):
+  base 63/120 = 52.5% -> trained 81/120 = 67.5% (+15 points; two-proportion test p = 0.018).
+  Per task (base -> trained, /20): 003 12->17, 004 15->18, 006 13->12, 007 6->15,
+  018 14->12, 019 3->7. Task-level test (6 tasks): p = 0.16. Without 007: 57/100 -> 66/100
+  (p = 0.19). Gain is real for these tasks but uneven; only 007 has non-overlapping intervals.
+  Base rates here differ from the 10-rollout measurement (e.g. 003 80% -> 60%, 007 10% -> 30%):
+  normal noise; mean 50% vs 52%.
 
 ## Failure modes seen so far (for the failure analysis)
 
