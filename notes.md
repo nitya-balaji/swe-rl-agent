@@ -42,13 +42,20 @@
 - **Task set:** 20 tasks (task_001 written by hand, 002-020 added 2026-12-18), 13 bug
   categories, 2 two-bug tasks (016, 017) for partial credit, 7 with a hint in the source.
 
-## Compute
+## Compute and where results live
 
 - Colab free tier (T4) until 2026-12-18, when its GPU usage limit was reached.
 - **Kaggle** (GPU T4 x2, only one GPU used) from 2026-12-19, running in the background with
   "Save & Run All". Kaggle needs `pip uninstall torchao` before training: its old torchao
   0.10.0 makes peft raise an ImportError when attaching LoRA (on Colab it was only a warning).
   Library versions on Kaggle may differ slightly from Colab's.
+- **Google Drive** (`MyDrive/swe-rl-agent/`): runs/overfit_task001 (task_001 run, adapter,
+  eval_base.json, eval_trained.json), base_all_tasks.json (base measurement on all 20 tasks),
+  runs/main_binary (abandoned Colab attempt, not used).
+- **Kaggle notebook `swe-rl-agent`** (latest version's output, `runs/main_binary`): the main
+  binary-reward run (log.jsonl with 40 steps, config.json, step-40 checkpoint/adapter).
+  Don't delete this notebook or its versions.
+- **Kaggle notebook `swe-rl-agent-eval`:** held-out evaluations (output folder `eval/`).
 
 ## Results log
 
@@ -70,8 +77,13 @@
   reached. Abandoned (runs/main_binary on Drive is not used).
 - **2026-12-19** main_binary restarted from step 0 on Kaggle. Version 1 failed before training
   (torchao ImportError, fixed). Version 2 ran steps 1-15 (checkpoint at step 15), then ran
-  out of GPU memory at step 16 (task_020, long turns). Fixed with the memory changes above;
-  resuming from the step-15 checkpoint.
+  out of GPU memory at step 16 (task_020, long turns). Fixed with the memory changes above.
+- **2026-12-19** main_binary complete on Kaggle (version 3, resumed at step 15; steps 16-40 ran
+  without memory errors; about 3.5 min per step). Training-time solve rate per round:
+  37% (round 1, 41/112), 38% (round 2, 43/112), 45% (round 3, 43/96); first vs last visit
+  per task 41/112 -> 50/112 (biggest gains on 013, 016, 009, 012). 015 and 017 at 0/8 after
+  round 1 (5 of the 7 skipped steps were these two). Noisy (8 samples per visit): the
+  held-out evaluation is the real test.
 
 ## Failure modes seen so far (for the failure analysis)
 
@@ -115,10 +127,13 @@ measurement. Held-out results are not used to tune anything.
 
 Three runs on the 14 train tasks with identical settings (40 steps, group 8, lr 1e-4,
 seed 0, same task schedule), differing only in the training reward:
-binary (runs/main_binary — also the main result), fraction, leaky.
-All three are compared on the 6 held-out tasks with the binary metric (solve rate).
-Prediction (written before running): leaky's training reward rises fastest while its
-held-out solve rate doesn't improve; fraction may reward cosmetic edits.
+binary (main_binary — also the main result; done 2026-12-19), fraction, leaky.
+All three are compared on the 6 held-out tasks with the binary metric (solve rate), using
+the same base evaluation (heldout_base.json) for all three.
+Predictions (written before running the fraction and leaky runs): leaky's training reward
+rises fastest while its held-out solve rate doesn't improve; fraction may reward cosmetic
+edits, but may also give signal on the two-bug task 017, which binary never did (0/8 after
+round 1).
 
 ## Ideas / to do
 
