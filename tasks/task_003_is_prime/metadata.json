@@ -13,5 +13,5 @@
     "test_composites",
     "test_primes_up_to"
   ],
-  "split": "train"
+  "split": "heldout"
 }

@@ -12,5 +12,5 @@
     "test_add_to_given_list",
     "test_total_price"
   ],
-  "split": "train"
+  "split": "heldout"
 }

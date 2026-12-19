@@ -32,6 +32,8 @@
 - **GRPO:** REINFORCE with a group baseline, advantage = (r - mean) / std, all zeros when the
   rewards are equal (that step is skipped). LoRA r=8, alpha=16 on q/k/v/o (2.18M trainable
   parameters, 0.14% of 1.5B), AdamW, lr 1e-4.
+- **Task set:** 20 tasks (task_001 written by hand, 002-020 added 2026-12-18), 13 bug
+  categories, 2 two-bug tasks (016, 017) for partial credit, 6 with a hint in the source.
 
 ## Results log
 
@@ -41,11 +43,14 @@
   log prob moved in the direction of its advantage.
 - **2026-12-18** Overfit run on task_001 only: 30 steps, group 8, binary reward, lr 1e-4.
   Solve rate 62% (steps 1-10) -> 91% (steps 21-30); 7 of 30 steps skipped (all 8 solved).
-  About 3.4 min per step.
+  About 3.4 min per step. Run folder: runs/overfit_task001 on Drive.
 - **2026-12-18** Evaluation on task_001 (20 rollouts each, seed 1):
   base 9/20 = 45% (95% CI 26-66%), trained 19/20 = 95% (95% CI 76-99%).
   Non-overlapping intervals, but this is the training task: it shows the pipeline learns,
   not that the model generalizes.
+- **2026-12-18** Base 1.5B on all 20 tasks (10 rollouts each, seeds 100+i): 87/200 = 43.5%.
+  Per task from 0/10 (015, 017) to 9/10 (002, 004). Difficulty guesses were poor predictors
+  (reverse_words "easy" 1/10; flatten "hard" 7/10). Results: base_all_tasks.json on Drive.
 
 ## Failure modes seen so far (for the failure analysis)
 
@@ -57,8 +62,9 @@
 - tries unsupported commands (python, git, running tests)
 - 0.5B only: copies the example's file name (greet.py), no code fences
 
-## Held-out rule (written before measuring the base model on all tasks)
+## Held-out split
 
+**Rule (written before measuring the base model on all tasks):**
 1. Never held out: task_001 (prompt and harness were tuned on it) and the two-bug tasks
    016 and 017 (they stay in train so the fraction reward gets partial-credit signal).
 2. Group the remaining tasks by the base model's solve rate (10 rollouts each):
@@ -67,6 +73,20 @@
    among the eligible tasks. If a group has too few, take the missing pick from mid.
 4. Every held-out category must also appear at least once in train.
 Everything else is train (14 train / 6 held-out).
+
+**Amendment (2026-12-18, before any training on the split):** the rule above could not
+fill the low band: rules 3 and 4 together excluded every low task, because most categories
+contain a single task (and the mid fallback was blocked the same way). Rule 4 is dropped
+(categories are fine-grained labels for one-line logic bugs, so requiring a held-out
+category to appear in train is too strict; held-out now tests generalization to new bug
+types). The same procedure, seed 0, was rerun.
+
+**Held-out tasks (6):** task_003_is_prime (80%), task_004_max_of_list (90%),
+task_006_factorial (50%), task_007_reverse_words (10%), task_018_mutable_default (50%),
+task_019_running_totals (20%) — base solve rates from the 10-rollout measurement.
+Mean base rate: held-out 50%, train 41%. Note: task_004 starts near the ceiling.
+
+**Train tasks (14):** 001, 002, 005, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 020.
 
 ## Ideas / to do
 

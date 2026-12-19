@@ -13,5 +13,5 @@
     "test_max_mixed",
     "test_min"
   ],
-  "split": "train"
+  "split": "heldout"
 }

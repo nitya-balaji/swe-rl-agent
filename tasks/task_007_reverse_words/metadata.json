@@ -13,5 +13,5 @@
     "test_reverse_empty",
     "test_word_count"
   ],
-  "split": "train"
+  "split": "heldout"
 }
