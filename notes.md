@@ -103,6 +103,18 @@
   016/012: 4/8); 12 skipped steps -> no signal about correctness once every rollout writes.
   Leaky's solve rate also rose: rewarding "write something" fixes the not-writing failure
   mode. Held-out evaluation pending.
+- **2026-12-20** Held-out evaluation of all three rewards (20 rollouts per task, seed 1,
+  same base results; notebook swe-rl-agent-eval, output eval/):
+  base 63/120 (52.5%); binary 81/120 (67.5%, +15, p=0.018); leaky 76/120 (63.3%, +11,
+  p=0.089); fraction 74/120 (61.7%, +9, p=0.15).
+  Between rewards: binary vs fraction p=0.34, binary vs leaky p=0.50, fraction vs leaky
+  p=0.79 -> not distinguishable at this sample size (one run each).
+  task_007 improved under all three (6 -> 15/13/16): points to a general habit (writing the
+  fix with cat >) rather than reward-specific learning; leaky helps because rewarding
+  "write something" trains that habit. Leaky's flaw is visible in training (reward 0.90 vs
+  54% solved in round 3; 12 skipped steps) but not yet on held-out after 40 steps.
+  Predictions: leaky reward rises fastest - confirmed; leaky held-out doesn't improve - not
+  confirmed; fraction gives signal on hard tasks - confirmed in training, no held-out gain.
 
 ## Failure modes seen so far (for the failure analysis)
 
