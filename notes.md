@@ -92,6 +92,17 @@
   (p = 0.19). Gain is real for these tasks but uneven; only 007 has non-overlapping intervals.
   Base rates here differ from the 10-rollout measurement (e.g. 003 80% -> 60%, 007 10% -> 30%):
   normal noise; mean 50% vs 52%.
+- **2026-12-19/20** Ablation runs complete on Kaggle (notebooks swe-rl-agent-fraction and
+  swe-rl-agent-leaky; torch 2.11.0+cu130, transformers 5.20.2, peft 0.21.2; ran one after
+  the other). Training-time solve rate (rounds 1/2/3, overall):
+  binary 37/38/45% (40%, 7 skipped), fraction 42/43/49% (44%, 2 skipped),
+  leaky 36/49/54% (46%, 12 skipped).
+  Fraction: denser signal; 015 and 017 produced real updates (group rewards 0.29-0.69 with
+  0-1/8 solved). Leaky: training reward 0.72 -> 0.90 vs solve rate 54% in round 3; 11 steps
+  with every rollout rewarded but some unsolved (e.g. 017 step 30: reward 1.0, 1/8 solved;
+  016/012: 4/8); 12 skipped steps -> no signal about correctness once every rollout writes.
+  Leaky's solve rate also rose: rewarding "write something" fixes the not-writing failure
+  mode. Held-out evaluation pending.
 
 ## Failure modes seen so far (for the failure analysis)
 
