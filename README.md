@@ -1,4 +1,4 @@
-# SWE RL Agent — Teaching a Small Code Model to Fix Bugs with GRPO
+# SWE Reinforcement Learning Agent
 
 A reinforcement learning project that trains Qwen2.5-Coder-1.5B-Instruct to fix bugs in small Python repositories, using a reward that comes from actually running the tests. The model works through a shell-like environment, reads files, writes a fix, and gets graded by hidden tests it never sees. It started as an attempt to get a single GRPO update working on a mock environment and ended up as a full pipeline with a custom task set, a test-based reward, a real training loop, a held-out evaluation, a reward ablation, and a failure analysis of where the model still goes wrong.
 
