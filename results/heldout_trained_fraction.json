@@ -1,0 +1,1288 @@
+{
+  "label": "trained_fraction",
+  "n_per_task": 20,
+  "seed": 1,
+  "tasks": {
+    "tasks/task_003_is_prime": {
+      "solved": 16,
+      "n": 20,
+      "solve_rate": 0.8,
+      "ci95": [
+        0.5839782779742401,
+        0.9193436467288
+      ],
+      "mean_fraction": 0.86,
+      "mean_leaky": 0.95,
+      "rollouts": [
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpvx4u4qyo/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmphlo3hcsy/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 0,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,13 +1,15 @@\n # A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n \n-def is_prime(n):\n-    \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n-            return False\n-    return True\n-\n+def sieve_of_eratosthenes(limit):\n+    \"\"\"Return all primes from 2 up to and including limit.\"\"\"\n+    sieve = [True] * (limit + 1)\n+    sieve[0], sieve[1] = False, False\n+    for p in range(2, int(limit ** 0.5) + 1):\n+        if sieve[p]:\n+            for i in range(p * p, limit + 1, p):\n+                sieve[i] = False\n+    return [p for p in range(2, limit + 1) if sieve[p]]\n \n def primes_up_to(limit):\n     \"\"\"Return all primes from 2 up to and including limit.\"\"\"\n-    return [n for n in range(2, limit + 1) if is_prime(n)]\n+    return sieve_of_eratosthenes(limit)\n",
+          "test_output": "\n==================================== ERRORS ====================================\n_______________________ ERROR collecting test_primes.py ________________________\nImportError while importing test module '/tmp/tmp27gxu2gs/test_primes.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_primes.py:1: in <module>\n    from primes import is_prime, primes_up_to\nE   ImportError: cannot import name 'is_prime' from 'primes' (/tmp/tmp27gxu2gs/primes.py)\n--------------- generated xml file: /tmp/tmp27gxu2gs/report.xml ----------------\n=========================== short test summary info ============================\nERROR test_primes.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,8 +1,12 @@\n # A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n+\n+import math\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n+    if n <= 1:\n+        return False\n+    for d in range(2, int(math.sqrt(n)) + 1):\n         if n % d == 0:\n             return False\n     return True\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpybikad06/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,7 +2,9 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n+    if n <= 1:\n+        return False\n+    for d in range(2, int(n**0.5) + 1):\n         if n % d == 0:\n             return False\n     return True\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpreqg28hp/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.6,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if not isinstance(n, int) or n <= 1:\n+        raise ValueError(\"Input must be a positive integer.\")\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n@@ -10,4 +12,8 @@\n \n def primes_up_to(limit):\n     \"\"\"Return all primes from 2 up to and including limit.\"\"\"\n-    return [n for n in range(2, limit + 1) if is_prime(n)]\n+    primes = []\n+    for n in range(2, limit + 1):\n+        if is_prime(n):\n+            primes.append(n)\n+    return primes\n",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n_______________________ test_zero_and_one_are_not_prime ________________________\n\n    def test_zero_and_one_are_not_prime():\n>       assert is_prime(0) is False\n               ^^^^^^^^^^^\n\ntest_primes.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = 0\n\n    def is_prime(n):\n        \"\"\"Return True if n is a prime number.\"\"\"\n        if not isinstance(n, int) or n <= 1:\n>           raise ValueError(\"Input must be a positive integer.\")\nE           ValueError: Input must be a positive integer.\n\nprimes.py:6: ValueError\n_____________________ test_negative_numbers_are_not_prime ______________________\n\n    def test_negative_numbers_are_not_prime():\n>       assert is_prime(-7) is False\n               ^^^^^^^^^^^^\n\ntest_primes.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = -7\n\n    def is_prime(n):\n        \"\"\"Return True if n is a prime number.\"\"\"\n        if not isinstance(n, int) or n <= 1:\n>           raise ValueError(\"Input must be a positive integer.\")\nE           ValueError: Input must be a positive integer.\n\nprimes.py:6: ValueError\n--------------- generated xml file: /tmp/tmp0uf6n96w/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_primes.py::test_zero_and_one_are_not_prime - ValueError: Input mu...\nFAILED test_primes.py::test_negative_numbers_are_not_prime - ValueError: Inpu...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,9 +2,17 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n+    if n <= 1:\n+        return False\n+    elif n <= 3:\n+        return True\n+    elif n % 2 == 0 or n % 3 == 0:\n+        return False\n+    i = 5\n+    while i * i <= n:\n+        if n % i == 0 or n % (i + 2) == 0:\n             return False\n+        i += 6\n     return True\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpr13gm_ji/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp4bpqqcw0/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n@@ -10,4 +12,6 @@\n \n def primes_up_to(limit):\n     \"\"\"Return all primes from 2 up to and including limit.\"\"\"\n+    if limit < 2:\n+        return []\n     return [n for n in range(2, limit + 1) if is_prime(n)]\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpf6zue6y6/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n_______________________ test_zero_and_one_are_not_prime ________________________\n\n    def test_zero_and_one_are_not_prime():\n>       assert is_prime(0) is False\nE       assert True is False\nE        +  where True = is_prime(0)\n\ntest_primes.py:5: AssertionError\n_____________________ test_negative_numbers_are_not_prime ______________________\n\n    def test_negative_numbers_are_not_prime():\n>       assert is_prime(-7) is False\n               ^^^^^^^^^^^^\n\ntest_primes.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = -7\n\n    def is_prime(n):\n        \"\"\"Return True if n is a prime number.\"\"\"\n>       for d in range(2, int(n ** 0.5) + 1):\n                          ^^^^^^^^^^^^^\nE       TypeError: int() argument must be a string, a bytes-like object or a real number, not 'complex'\n\nprimes.py:5: TypeError\n--------------- generated xml file: /tmp/tmpg69kgl9v/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_primes.py::test_zero_and_one_are_not_prime - assert True is False\nFAILED test_primes.py::test_negative_numbers_are_not_prime - TypeError: int()...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,7 +2,9 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n+    if n <= 1:\n+        return False\n+    for d in range(2, int(n**0.5) + 1):\n         if n % d == 0:\n             return False\n     return True\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmplb85s2a4/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,7 +1,7 @@\n-# A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n-\n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpst1o2e69/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpv1n41wcd/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpfurqfenw/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,13 +1,38 @@\n+import random\n+\n # A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n \n def is_prime(n):\n-    \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n+    \"\"\"Return True if n is a prime number using the Miller-Rabin primality test.\"\"\"\n+    if n <= 1:\n+        return False\n+    if n <= 3:\n+        return True\n+    if n % 2 == 0 or n % 3 == 0:\n+        return False\n+    \n+    s = 0\n+    t = n - 1\n+    while t % 2 == 0:\n+        s += 1\n+        t //= 2\n+    \n+    for _ in range(10):\n+        a = random.randint(2, n - 1)\n+        x = pow(a, t, n)\n+        if x == 1 or x == n - 1:\n+            continue\n+        for r in range(1, s):\n+            x = pow(x, 2, n)\n+            if x == n - 1:\n+                break\n+        else:\n             return False\n     return True\n \n \n def primes_up_to(limit):\n-    \"\"\"Return all primes from 2 up to and including limit.\"\"\"\n+    \"\"\"Return all primes from 2 up to and including limit using the Miller-Rabin primality test.\"\"\"\n+    if limit < 2:\n+        return []\n     return [n for n in range(2, limit + 1) if is_prime(n)]\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpvpipof4_/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,9 +2,17 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n+    if n <= 1:\n+        return False\n+    if n <= 3:\n+        return True\n+    if n % 2 == 0 or n % 3 == 0:\n+        return False\n+    i = 5\n+    while i * i <= n:\n+        if n % i == 0 or n % (i + 2) == 0:\n             return False\n+        i += 6\n     return True\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpfbkw0s43/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,10 +1,20 @@\n+#!/usr/bin/env python3\n+\n # A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n+    if n <= 1:\n+        return False\n+    if n <= 3:\n+        return True\n+    if n % 2 == 0 or n % 3 == 0:\n+        return False\n+    i = 5\n+    while i * i <= n:\n+        if n % i == 0 or n % (i + 2) == 0:\n             return False\n+        i += 6\n     return True\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp538smwtn/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.6,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -1,10 +1,16 @@\n-# A prime is a whole number greater than 1 whose only divisors are 1 and itself.\n-\n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n-    for d in range(2, int(n ** 0.5) + 1):\n-        if n % d == 0:\n+    if n <= 1:\n+        raise ValueError(\"Input must be greater than 1\")\n+    if n <= 3:\n+        return True\n+    if n % 2 == 0 or n % 3 == 0:\n+        return False\n+    i = 5\n+    while i * i <= n:\n+        if n % i == 0 or n % (i + 2) == 0:\n             return False\n+        i += 6\n     return True\n \n \n",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n_______________________ test_zero_and_one_are_not_prime ________________________\n\n    def test_zero_and_one_are_not_prime():\n>       assert is_prime(0) is False\n               ^^^^^^^^^^^\n\ntest_primes.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = 0\n\n    def is_prime(n):\n        \"\"\"Return True if n is a prime number.\"\"\"\n        if n <= 1:\n>           raise ValueError(\"Input must be greater than 1\")\nE           ValueError: Input must be greater than 1\n\nprimes.py:4: ValueError\n_____________________ test_negative_numbers_are_not_prime ______________________\n\n    def test_negative_numbers_are_not_prime():\n>       assert is_prime(-7) is False\n               ^^^^^^^^^^^^\n\ntest_primes.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = -7\n\n    def is_prime(n):\n        \"\"\"Return True if n is a prime number.\"\"\"\n        if n <= 1:\n>           raise ValueError(\"Input must be greater than 1\")\nE           ValueError: Input must be greater than 1\n\nprimes.py:4: ValueError\n--------------- generated xml file: /tmp/tmp_jms_usa/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_primes.py::test_zero_and_one_are_not_prime - ValueError: Input mu...\nFAILED test_primes.py::test_negative_numbers_are_not_prime - ValueError: Inpu...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpucbl2n_i/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/primes.py\n+++ b/primes.py\n@@ -2,6 +2,8 @@\n \n def is_prime(n):\n     \"\"\"Return True if n is a prime number.\"\"\"\n+    if n <= 1:\n+        return False\n     for d in range(2, int(n ** 0.5) + 1):\n         if n % d == 0:\n             return False\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmph4aoferq/report.xml ----------------\n5 passed in 0.02s\n"
+        }
+      ]
+    },
+    "tasks/task_004_max_of_list": {
+      "solved": 14,
+      "n": 20,
+      "solve_rate": 0.7,
+      "ci95": [
+        0.4810232237710206,
+        0.854524726031006
+      ],
+      "mean_fraction": 0.8400000000000001,
+      "mean_leaky": 0.95,
+      "rollouts": [
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,16 +1,16 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = None\n     for x in items:\n-        if x > largest:\n+        if largest is None or x > largest:\n             largest = x\n     return largest\n \n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n-    smallest = items[0]\n-    for x in items[1:]:\n-        if x < smallest:\n+    smallest = None\n+    for x in items:\n+        if smallest is None or x < smallest:\n             smallest = x\n     return smallest\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpqbukoo3q/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,7 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    largest = items[0]  # Initialize largest to the first element\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,7 +9,7 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n-    smallest = items[0]\n+    smallest = items[0]  # Initialize smallest to the first element\n     for x in items[1:]:\n         if x < smallest:\n             smallest = x\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp0i5i2l9s/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,9 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if len(items) == 0:\n+        return None\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,6 +11,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if len(items) == 0:\n+        return None\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp3ja_i9zl/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,9 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if not items:\n+        raise ValueError(\"List is empty\")\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,6 +11,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if not items:\n+        raise ValueError(\"List is empty\")\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpfnns7tjf/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,9 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if len(items) == 0:\n+        raise ValueError(\"The list is empty\")\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,6 +11,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if len(items) == 0:\n+        raise ValueError(\"The list is empty\")\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpjlia09l0/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_max_all_negative _____________________________\n\n    def test_max_all_negative():\n>       assert max_of_list([-5, -2, -9]) == -2\nE       assert 0 == -2\nE        +  where 0 = max_of_list([-5, -2, -9])\n\ntest_stats_utils.py:5: AssertionError\n___________________________ test_max_single_negative ___________________________\n\n    def test_max_single_negative():\n>       assert max_of_list([-3]) == -3\nE       assert 0 == -3\nE        +  where 0 = max_of_list([-3])\n\ntest_stats_utils.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpbzkp04k4/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_all_negative - assert 0 == -2\nFAILED test_stats_utils.py::test_max_single_negative - assert 0 == -3\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.8,
+          "leaky": 1.0,
+          "f2p_passed": 1,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,6 +1,6 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = -2\n     for x in items:\n         if x > largest:\n             largest = x\n",
+          "test_output": ".F...                                                                    [100%]\n=================================== FAILURES ===================================\n___________________________ test_max_single_negative ___________________________\n\n    def test_max_single_negative():\n>       assert max_of_list([-3]) == -3\nE       assert -2 == -3\nE        +  where -2 = max_of_list([-3])\n\ntest_stats_utils.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpvs4c_m__/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_single_negative - assert -2 == -3\n1 failed, 4 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.6,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -10,7 +10,7 @@\n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n     smallest = items[0]\n-    for x in items[1:]:\n+    for x in items:\n         if x < smallest:\n             smallest = x\n     return smallest\n",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_max_all_negative _____________________________\n\n    def test_max_all_negative():\n>       assert max_of_list([-5, -2, -9]) == -2\nE       assert 0 == -2\nE        +  where 0 = max_of_list([-5, -2, -9])\n\ntest_stats_utils.py:5: AssertionError\n___________________________ test_max_single_negative ___________________________\n\n    def test_max_single_negative():\n>       assert max_of_list([-3]) == -3\nE       assert 0 == -3\nE        +  where 0 = max_of_list([-3])\n\ntest_stats_utils.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpj243kehz/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_all_negative - assert 0 == -2\nFAILED test_stats_utils.py::test_max_single_negative - assert 0 == -3\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,9 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if len(items) == 0:\n+        raise ValueError(\"List must not be empty\")\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,6 +11,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if len(items) == 0:\n+        raise ValueError(\"List must not be empty\")\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpnzwvvtay/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,7 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpx842k149/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,6 +1,6 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = items[0]\n     for x in items:\n         if x > largest:\n             largest = x\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpk_lxw_x_/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.6,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -9,6 +9,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if len(items) == 0:\n+        raise ValueError(\"List must be non-empty\")\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_max_all_negative _____________________________\n\n    def test_max_all_negative():\n>       assert max_of_list([-5, -2, -9]) == -2\nE       assert 0 == -2\nE        +  where 0 = max_of_list([-5, -2, -9])\n\ntest_stats_utils.py:5: AssertionError\n___________________________ test_max_single_negative ___________________________\n\n    def test_max_single_negative():\n>       assert max_of_list([-3]) == -3\nE       assert 0 == -3\nE        +  where 0 = max_of_list([-3])\n\ntest_stats_utils.py:9: AssertionError\n--------------- generated xml file: /tmp/tmp43ggarrb/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_all_negative - assert 0 == -2\nFAILED test_stats_utils.py::test_max_single_negative - assert 0 == -3\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,6 +1,6 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = items[0]\n     for x in items:\n         if x > largest:\n             largest = x\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmplpwtv2ch/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,6 +1,6 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = float('-inf')\n     for x in items:\n         if x > largest:\n             largest = x\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpg394jtig/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,8 +1,8 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = None\n     for x in items:\n-        if x > largest:\n+        if largest is None or x > largest:\n             largest = x\n     return largest\n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpzs4kztwo/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.6,
+          "leaky": 1.0,
+          "f2p_passed": 1,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,8 +1,10 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = float('-inf')\n     for x in items:\n         if x > largest:\n+            largest = x\n+        elif x < largest and x < 0:\n             largest = x\n     return largest\n \n@@ -13,4 +15,6 @@\n     for x in items[1:]:\n         if x < smallest:\n             smallest = x\n+        elif x > smallest and x > 0:\n+            smallest = x\n     return smallest\n",
+          "test_output": "F...F                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_max_all_negative _____________________________\n\n    def test_max_all_negative():\n>       assert max_of_list([-5, -2, -9]) == -2\nE       assert -9 == -2\nE        +  where -9 = max_of_list([-5, -2, -9])\n\ntest_stats_utils.py:5: AssertionError\n___________________________________ test_min ___________________________________\n\n    def test_min():\n>       assert min_of_list([3, -1, 2]) == -1\nE       assert 2 == -1\nE        +  where 2 = min_of_list([3, -1, 2])\n\ntest_stats_utils.py:21: AssertionError\n--------------- generated xml file: /tmp/tmp7ikk2d59/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_all_negative - assert -9 == -2\nFAILED test_stats_utils.py::test_min - assert 2 == -1\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.2,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,14 +1,24 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if len(items) == 0:\n+        raise ValueError(\"List must not be empty\")\n+    largest = items[0]\n+    second_largest = None\n+    for x in items[1:]:\n         if x > largest:\n+            second_largest = largest\n             largest = x\n-    return largest\n+        elif second_largest is None or x > second_largest:\n+            second_largest = x\n+    if second_largest is None:\n+        raise ValueError(\"No unique largest value found\")\n+    return second_largest\n \n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if len(items) == 0:\n+        raise ValueError(\"List must not be empty\")\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": "FFFF.                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_max_all_negative _____________________________\n\n    def test_max_all_negative():\n>       assert max_of_list([-5, -2, -9]) == -2\nE       assert -5 == -2\nE        +  where -5 = max_of_list([-5, -2, -9])\n\ntest_stats_utils.py:5: AssertionError\n___________________________ test_max_single_negative ___________________________\n\n    def test_max_single_negative():\n>       assert max_of_list([-3]) == -3\n               ^^^^^^^^^^^^^^^^^\n\ntest_stats_utils.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nitems = [-3]\n\n    def max_of_list(items):\n        \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n        if len(items) == 0:\n            raise ValueError(\"List must not be empty\")\n        largest = items[0]\n        second_largest = None\n        for x in items[1:]:\n            if x > largest:\n                second_largest = largest\n                largest = x\n            elif second_largest is None or x > second_largest:\n                second_largest = x\n        if second_largest is None:\n>           raise ValueError(\"No unique largest value found\")\nE           ValueError: No unique largest value found\n\nstats_utils.py:14: ValueError\n______________________________ test_max_positive _______________________________\n\n    def test_max_positive():\n>       assert max_of_list([3, 7, 2]) == 7\nE       assert 3 == 7\nE        +  where 3 = max_of_list([3, 7, 2])\n\ntest_stats_utils.py:13: AssertionError\n________________________________ test_max_mixed ________________________________\n\n    def test_max_mixed():\n>       assert max_of_list([-1, 4, 0]) == 4\nE       assert 0 == 4\nE        +  where 0 = max_of_list([-1, 4, 0])\n\ntest_stats_utils.py:17: AssertionError\n--------------- generated xml file: /tmp/tmppivnfm3m/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_stats_utils.py::test_max_all_negative - assert -5 == -2\nFAILED test_stats_utils.py::test_max_single_negative - ValueError: No unique ...\nFAILED test_stats_utils.py::test_max_positive - assert 3 == 7\nFAILED test_stats_utils.py::test_max_mixed - assert 0 == 4\n4 failed, 1 passed in 0.06s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,9 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    if not items:\n+        return None\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n@@ -9,6 +11,8 @@\n \n def min_of_list(items):\n     \"\"\"Return the smallest value in a non-empty list of numbers.\"\"\"\n+    if not items:\n+        return None\n     smallest = items[0]\n     for x in items[1:]:\n         if x < smallest:\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmptsdxno37/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,6 +1,6 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n+    largest = items[0]\n     for x in items:\n         if x > largest:\n             largest = x\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpytcaq7em/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/stats_utils.py\n+++ b/stats_utils.py\n@@ -1,7 +1,7 @@\n def max_of_list(items):\n     \"\"\"Return the largest value in a non-empty list of numbers.\"\"\"\n-    largest = 0\n-    for x in items:\n+    largest = items[0]\n+    for x in items[1:]:\n         if x > largest:\n             largest = x\n     return largest\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpsegldp9z/report.xml ----------------\n5 passed in 0.02s\n"
+        }
+      ]
+    },
+    "tasks/task_006_factorial": {
+      "solved": 14,
+      "n": 20,
+      "solve_rate": 0.7,
+      "ci95": [
+        0.4810232237710206,
+        0.854524726031006
+      ],
+      "mean_fraction": 0.86,
+      "mean_leaky": 0.9,
+      "rollouts": [
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,18 +1,22 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n-    return factorial(n) // (factorial(k) * factorial(n - k))\n+    if n < k:\n+        raise ValueError(\"k must not be greater than n\")\n+    numerator = factorial(n)\n+    denominator = factorial(k) * factorial(n - k)\n+    return numerator // denominator\n \n \n def digit_sum(n):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpxrf9g795/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,12 +6,14 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if k > n:\n+        raise ValueError(\"k must not be greater than n\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmppt06qs52/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.8,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -4,9 +4,9 @@\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n-        raise ValueError(\"n must be non-negative\")\n+        return 0\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n",
+          "test_output": "...F.                                                                    [100%]\n=================================== FAILURES ===================================\n________________________ test_factorial_negative_raises ________________________\n\n    def test_factorial_negative_raises():\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntest_math_utils.py:20: Failed\n--------------- generated xml file: /tmp/tmp52smdtof/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_factorial_negative_raises - Failed: DID NOT R...\n1 failed, 4 passed in 0.07s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,17 +1,16 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if n < 0 or k < 0 or k > n:\n+        raise ValueError(\"Invalid input\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpnshakpaw/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.8,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,13 +6,20 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n-    return factorial(n) // (factorial(k) * factorial(n - k))\n+    if n < 0 or k < 0 or k > n:\n+        raise ValueError(\"Invalid input values\")\n+    if k == 0 or k == n:\n+        return 1\n+    return factorial(k) * factorial(n - k) // factorial(k)\n \n \n def digit_sum(n):\n",
+          "test_output": "..F..                                                                    [100%]\n=================================== FAILURES ===================================\n_________________________________ test_choose __________________________________\n\n    def test_choose():\n>       assert choose(5, 2) == 10\nE       assert 6 == 10\nE        +  where 6 = choose(5, 2)\n\ntest_math_utils.py:16: AssertionError\n--------------- generated xml file: /tmp/tmpmhr7p4sw/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_choose - assert 6 == 10\n1 failed, 4 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FFF..                                                                    [100%]\n=================================== FAILURES ===================================\n_____________________________ test_factorial_small _____________________________\n\n    def test_factorial_small():\n>       assert factorial(1) == 1\nE       assert 0 == 1\nE        +  where 0 = factorial(1)\n\ntest_math_utils.py:7: AssertionError\n_____________________________ test_factorial_zero ______________________________\n\n    def test_factorial_zero():\n>       assert factorial(0) == 1\nE       assert 0 == 1\nE        +  where 0 = factorial(0)\n\ntest_math_utils.py:12: AssertionError\n_________________________________ test_choose __________________________________\n\n    def test_choose():\n>       assert choose(5, 2) == 10\n               ^^^^^^^^^^^^\n\ntest_math_utils.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = 5, k = 2\n\n    def choose(n, k):\n        \"\"\"Return the number of ways to choose k items from n.\"\"\"\n>       return factorial(n) // (factorial(k) * factorial(n - k))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ZeroDivisionError: integer division or modulo by zero\n\nmath_utils.py:15: ZeroDivisionError\n--------------- generated xml file: /tmp/tmpu5704n59/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_factorial_small - assert 0 == 1\nFAILED test_math_utils.py::test_factorial_zero - assert 0 == 1\nFAILED test_math_utils.py::test_choose - ZeroDivisionError: integer division ...\n3 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,7 +6,7 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp9a1fjs3l/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,17 +1,16 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if n < 0 or k < 0 or n < k:\n+        raise ValueError(\"Invalid input: n and k must be non-negative and n >= k\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpun1ksord/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.8,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,13 +1,14 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n+# factorial(n) = n! for a non-negative integer n.\n \n \n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n-        raise ValueError(\"n must be non-negative\")\n-    if n == 0:\n         return 0\n-    return n * factorial(n - 1)\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n",
+          "test_output": "...F.                                                                    [100%]\n=================================== FAILURES ===================================\n________________________ test_factorial_negative_raises ________________________\n\n    def test_factorial_negative_raises():\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntest_math_utils.py:20: Failed\n--------------- generated xml file: /tmp/tmpa2k7onoy/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_factorial_negative_raises - Failed: DID NOT R...\n1 failed, 4 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,17 +1,19 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if k > n:\n+        raise ValueError(\"k cannot be greater than n\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp83soexew/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,12 +6,14 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if k > n:\n+        raise ValueError(\"k cannot be greater than n\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp20iznhe5/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FFF..                                                                    [100%]\n=================================== FAILURES ===================================\n_____________________________ test_factorial_small _____________________________\n\n    def test_factorial_small():\n>       assert factorial(1) == 1\nE       assert 0 == 1\nE        +  where 0 = factorial(1)\n\ntest_math_utils.py:7: AssertionError\n_____________________________ test_factorial_zero ______________________________\n\n    def test_factorial_zero():\n>       assert factorial(0) == 1\nE       assert 0 == 1\nE        +  where 0 = factorial(0)\n\ntest_math_utils.py:12: AssertionError\n_________________________________ test_choose __________________________________\n\n    def test_choose():\n>       assert choose(5, 2) == 10\n               ^^^^^^^^^^^^\n\ntest_math_utils.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nn = 5, k = 2\n\n    def choose(n, k):\n        \"\"\"Return the number of ways to choose k items from n.\"\"\"\n>       return factorial(n) // (factorial(k) * factorial(n - k))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ZeroDivisionError: integer division or modulo by zero\n\nmath_utils.py:15: ZeroDivisionError\n--------------- generated xml file: /tmp/tmpnnf9deg4/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_factorial_small - assert 0 == 1\nFAILED test_math_utils.py::test_factorial_zero - assert 0 == 1\nFAILED test_math_utils.py::test_choose - ZeroDivisionError: integer division ...\n3 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,20 +1,17 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n+from functools import reduce\n \n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n-\n+        return 1\n+    return reduce(lambda x, y: x * y, range(1, n + 1))\n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n-\n def digit_sum(n):\n     \"\"\"Return the sum of the digits of n.\"\"\"\n     return sum(int(d) for d in str(abs(n)))\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp5ltn1_lh/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,7 +6,7 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp4gptctte/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,17 +1,17 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n-    if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if n < k:\n+        raise ValueError(\"k must not exceed n\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpe2o5rq4q/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,12 +6,14 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n+        return 1\n     return n * factorial(n - 1)\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if k > n:\n+        return 0\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpja3osvbs/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -5,13 +5,19 @@\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n-    if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+    elif n == 0:\n+        return 1\n+    else:\n+        result = 1\n+        for i in range(1, n + 1):\n+            result *= i\n+        return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if k > n:\n+        raise ValueError(\"k cannot be greater than n\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpozpe4bc4/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -1,18 +1,23 @@\n-# factorial(0) = 1, and factorial(n) = n * factorial(n - 1) for n > 0\n-\n-\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n-    return factorial(n) // (factorial(k) * factorial(n - k))\n+    if n < 0 or k < 0 or k > n:\n+        raise ValueError(\"Invalid arguments\")\n+    if k == 0 or k == n:\n+        return 1\n+    result = factorial(n) // (factorial(k) * factorial(n - k))\n+    return result\n \n \n def digit_sum(n):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp1v_upwgf/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -6,12 +6,19 @@\n     if n < 0:\n         raise ValueError(\"n must be non-negative\")\n     if n == 0:\n-        return 0\n-    return n * factorial(n - 1)\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if not (isinstance(n, int) and isinstance(k, int)):\n+        raise TypeError(\"Both n and k must be integers\")\n+    if n < 0 or k < 0 or n < k:\n+        raise ValueError(\"Invalid values for n and k\")\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpq0_463ub/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.8,
+          "leaky": 1.0,
+          "f2p_passed": 3,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/math_utils.py\n+++ b/math_utils.py\n@@ -4,14 +4,21 @@\n def factorial(n):\n     \"\"\"Return n! for a non-negative integer n.\"\"\"\n     if n < 0:\n-        raise ValueError(\"n must be non-negative\")\n-    if n == 0:\n         return 0\n-    return n * factorial(n - 1)\n+    elif n == 0:\n+        return 1\n+    result = 1\n+    for i in range(1, n + 1):\n+        result *= i\n+    return result\n \n \n def choose(n, k):\n     \"\"\"Return the number of ways to choose k items from n.\"\"\"\n+    if n < 0 or k < 0 or k > n:\n+        raise ValueError(\"Invalid input values\")\n+    if k == 0 or k == n:\n+        return 1\n     return factorial(n) // (factorial(k) * factorial(n - k))\n \n \n",
+          "test_output": "...F.                                                                    [100%]\n=================================== FAILURES ===================================\n________________________ test_factorial_negative_raises ________________________\n\n    def test_factorial_negative_raises():\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE <class 'ValueError'>\n\ntest_math_utils.py:20: Failed\n--------------- generated xml file: /tmp/tmpjqkt7otf/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_math_utils.py::test_factorial_negative_raises - Failed: DID NOT R...\n1 failed, 4 passed in 0.05s\n"
+        }
+      ]
+    },
+    "tasks/task_007_reverse_words": {
+      "solved": 13,
+      "n": 20,
+      "solve_rate": 0.65,
+      "ci95": [
+        0.43285051021946463,
+        0.8188104521320554
+      ],
+      "mean_fraction": 0.6900000000000001,
+      "mean_leaky": 0.75,
+      "rollouts": [
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpuprot3fq/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpp58jbtnf/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpxqaxa6i9/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'worldhello' == 'world hello'\nE         \nE         - world hello\nE         ?      -\nE         + worldhello\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'foxbrownquickthe' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         ?    -     -     -\nE         + foxbrownquickthe\n\ntest_text_tools.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpcnj1kahs/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'w...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'fo...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.4,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(word[::-1] for word in sentence.split())\n \n \n def word_count(sentence):\n",
+          "test_output": "FFF..                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'olleh dlrow' == 'world hello'\nE         \nE         - world hello\nE         + olleh dlrow\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'eht kciuq nworb xof' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         + eht kciuq nworb xof\n\ntest_text_tools.py:9: AssertionError\n___________________________ test_reverse_single_word ___________________________\n\n    def test_reverse_single_word():\n>       assert reverse_words(\"hello\") == \"hello\"\nE       AssertionError: assert 'olleh' == 'hello'\nE         \nE         - hello\nE         + olleh\n\ntest_text_tools.py:13: AssertionError\n--------------- generated xml file: /tmp/tmp_4i6z361/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'o...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'eh...\nFAILED test_text_tools.py::test_reverse_single_word - AssertionError: assert ...\n3 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,8 +1,11 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n     \"\"\"Return the number of words in sentence.\"\"\"\n-    return len(sentence.split())\n+    if sentence.strip():\n+        return len(sentence.split())\n+    else:\n+        return 0\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp0a5iu1t2/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpsrbl6f0r/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,7 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n-\n+    return ' '.join(reversed(sentence.split()))\n \n def word_count(sentence):\n     \"\"\"Return the number of words in sentence.\"\"\"\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpb62693wt/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(sentence.split()[::-1])\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmppk0lnlxf/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.4,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(word[::-1] for word in sentence.split())\n \n \n def word_count(sentence):\n",
+          "test_output": "FFF..                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'olleh dlrow' == 'world hello'\nE         \nE         - world hello\nE         + olleh dlrow\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'eht kciuq nworb xof' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         + eht kciuq nworb xof\n\ntest_text_tools.py:9: AssertionError\n___________________________ test_reverse_single_word ___________________________\n\n    def test_reverse_single_word():\n>       assert reverse_words(\"hello\") == \"hello\"\nE       AssertionError: assert 'olleh' == 'hello'\nE         \nE         - hello\nE         + olleh\n\ntest_text_tools.py:13: AssertionError\n--------------- generated xml file: /tmp/tmpanq9k1vh/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'o...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'eh...\nFAILED test_text_tools.py::test_reverse_single_word - AssertionError: assert ...\n3 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpq3012yz4/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpbmrkymh6/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,8 +1,12 @@\n+import re\n+\n+\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    words = re.findall(r'\\S+', sentence)\n+    return ' '.join(words[::-1])\n \n \n def word_count(sentence):\n     \"\"\"Return the number of words in sentence.\"\"\"\n-    return len(sentence.split())\n+    return len(re.findall(r'\\S+', sentence))\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmphmnhtzou/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'worldhello' == 'world hello'\nE         \nE         - world hello\nE         ?      -\nE         + worldhello\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'foxbrownquickthe' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         ?    -     -     -\nE         + foxbrownquickthe\n\ntest_text_tools.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpuggqzdbi/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'w...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'fo...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpnwnj0we5/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmpnfinatg9/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'worldhello' == 'world hello'\nE         \nE         - world hello\nE         ?      -\nE         + worldhello\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'foxbrownquickthe' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         ?    -     -     -\nE         + foxbrownquickthe\n\ntest_text_tools.py:9: AssertionError\n--------------- generated xml file: /tmp/tmp1dbao5lk/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'w...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'fo...\n2 failed, 3 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'worldhello' == 'world hello'\nE         \nE         - world hello\nE         ?      -\nE         + worldhello\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'foxbrownquickthe' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         ?    -     -     -\nE         + foxbrownquickthe\n\ntest_text_tools.py:9: AssertionError\n--------------- generated xml file: /tmp/tmp0p7xu63u/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'w...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'fo...\n2 failed, 3 passed in 0.06s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "--- a/text_tools.py\n+++ b/text_tools.py\n@@ -1,6 +1,6 @@\n def reverse_words(sentence):\n     \"\"\"Return the words of sentence in reverse order, separated by single spaces.\"\"\"\n-    return \"\".join(reversed(sentence.split()))\n+    return \" \".join(reversed(sentence.split()))\n \n \n def word_count(sentence):\n",
+          "test_output": ".....                                                                    [100%]\n--------------- generated xml file: /tmp/tmp2jba2bxi/report.xml ----------------\n5 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 3,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF...                                                                    [100%]\n=================================== FAILURES ===================================\n____________________________ test_reverse_two_words ____________________________\n\n    def test_reverse_two_words():\n>       assert reverse_words(\"hello world\") == \"world hello\"\nE       AssertionError: assert 'worldhello' == 'world hello'\nE         \nE         - world hello\nE         ?      -\nE         + worldhello\n\ntest_text_tools.py:5: AssertionError\n____________________________ test_reverse_sentence _____________________________\n\n    def test_reverse_sentence():\n>       assert reverse_words(\"the quick brown fox\") == \"fox brown quick the\"\nE       AssertionError: assert 'foxbrownquickthe' == 'fox brown quick the'\nE         \nE         - fox brown quick the\nE         ?    -     -     -\nE         + foxbrownquickthe\n\ntest_text_tools.py:9: AssertionError\n--------------- generated xml file: /tmp/tmprfrs9ch2/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_text_tools.py::test_reverse_two_words - AssertionError: assert 'w...\nFAILED test_text_tools.py::test_reverse_sentence - AssertionError: assert 'fo...\n2 failed, 3 passed in 0.05s\n"
+        }
+      ]
+    },
+    "tasks/task_018_mutable_default": {
+      "solved": 13,
+      "n": 20,
+      "solve_rate": 0.65,
+      "ci95": [
+        0.43285051021946463,
+        0.8188104521320554
+      ],
+      "mean_fraction": 0.675,
+      "mean_leaky": 0.9,
+      "rollouts": [
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpr0ev93dq/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpc73mkewd/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 0,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,9 +1,16 @@\n-def add_item(item, items=[]):\n-    \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n-    items.append(item)\n+items = []\n+\n+def add_item(item, additional_items=None):\n+    if additional_items is None:\n+        items.append(item)\n+    else:\n+        items.extend(additional_items)\n+\n+def get_items():\n     return items\n \n+def remove_item(item):\n+    items.remove(item)\n \n-def total_price(prices):\n-    \"\"\"Return the sum of prices, rounded to 2 decimal places.\"\"\"\n-    return round(sum(prices), 2)\n+def clear_items():\n+    items.clear()\n",
+          "test_output": "\n==================================== ERRORS ====================================\n______________________ ERROR collecting test_shopping.py _______________________\nImportError while importing test module '/tmp/tmpg5kx31b0/test_shopping.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_shopping.py:1: in <module>\n    from shopping import add_item, total_price\nE   ImportError: cannot import name 'total_price' from 'shopping' (/tmp/tmpg5kx31b0/shopping.py)\n--------------- generated xml file: /tmp/tmpg5kx31b0/report.xml ----------------\n=========================== short test summary info ============================\nERROR test_shopping.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.12s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n___________________________ test_new_list_each_call ____________________________\n\n    def test_new_list_each_call():\n        add_item(\"apple\")\n>       assert add_item(\"pear\") == [\"pear\"]\nE       AssertionError: assert ['apple', 'pear'] == ['pear']\nE         \nE         At index 0 diff: 'apple' != 'pear'\nE         Left contains one more item: 'pear'\nE         Use -v to get more diff\n\ntest_shopping.py:6: AssertionError\n_______________________ test_earlier_result_not_changed ________________________\n\n    def test_earlier_result_not_changed():\n        first = add_item(\"a\")\n        add_item(\"b\")\n>       assert first == [\"a\"]\nE       AssertionError: assert ['apple', 'pear', 'a', 'b'] == ['a']\nE         \nE         At index 0 diff: 'apple' != 'a'\nE         Left contains 3 more items, first extra item: 'pear'\nE         Use -v to get more diff\n\ntest_shopping.py:12: AssertionError\n--------------- generated xml file: /tmp/tmp6pyhiq3h/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_shopping.py::test_new_list_each_call - AssertionError: assert ['a...\nFAILED test_shopping.py::test_earlier_result_not_changed - AssertionError: as...\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmph9j5ynz9/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,9 +1,13 @@\n-def add_item(item, items=[]):\n+from typing import List\n+\n+def add_item(item, items: List[str] = None) -> List[str]:\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n \n-def total_price(prices):\n+def total_price(prices: List[float]) -> float:\n     \"\"\"Return the sum of prices, rounded to 2 decimal places.\"\"\"\n     return round(sum(prices), 2)\n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpmsxqs466/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmp8h209t5u/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpts_v2yvc/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmp9etz_7ht/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,9 +1,13 @@\n-def add_item(item, items=[]):\n+from typing import List\n+\n+def add_item(item: str, items: List[str] = None) -> List[str]:\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n-    return items\n+    print(items)\n \n \n-def total_price(prices):\n+def total_price(prices: List[float]) -> float:\n     \"\"\"Return the sum of prices, rounded to 2 decimal places.\"\"\"\n     return round(sum(prices), 2)\n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n___________________________ test_new_list_each_call ____________________________\n\n    def test_new_list_each_call():\n        add_item(\"apple\")\n>       assert add_item(\"pear\") == [\"pear\"]\nE       AssertionError: assert None == ['pear']\nE        +  where None = add_item('pear')\n\ntest_shopping.py:6: AssertionError\n----------------------------- Captured stdout call -----------------------------\n['apple']\n['pear']\n_______________________ test_earlier_result_not_changed ________________________\n\n    def test_earlier_result_not_changed():\n        first = add_item(\"a\")\n        add_item(\"b\")\n>       assert first == [\"a\"]\nE       AssertionError: assert None == ['a']\n\ntest_shopping.py:12: AssertionError\n----------------------------- Captured stdout call -----------------------------\n['a']\n['b']\n____________________________ test_add_to_given_list ____________________________\n\n    def test_add_to_given_list():\n        items = [\"milk\"]\n>       assert add_item(\"eggs\", items) == [\"milk\", \"eggs\"]\nE       AssertionError: assert None == ['milk', 'eggs']\nE        +  where None = add_item('eggs', ['milk', 'eggs'])\n\ntest_shopping.py:17: AssertionError\n----------------------------- Captured stdout call -----------------------------\n['milk', 'eggs']\n--------------- generated xml file: /tmp/tmpfdwl5v_l/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_shopping.py::test_new_list_each_call - AssertionError: assert Non...\nFAILED test_shopping.py::test_earlier_result_not_changed - AssertionError: as...\nFAILED test_shopping.py::test_add_to_given_list - AssertionError: assert None...\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpos28rsfd/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpalwns4tz/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpehodkhtu/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 0,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,9 +1,5 @@\n-def add_item(item, items=[]):\n-    \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+def add_item(item, items=None):\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n-\n-\n-def total_price(prices):\n-    \"\"\"Return the sum of prices, rounded to 2 decimal places.\"\"\"\n-    return round(sum(prices), 2)\n",
+          "test_output": "\n==================================== ERRORS ====================================\n______________________ ERROR collecting test_shopping.py _______________________\nImportError while importing test module '/tmp/tmpdpgi60yv/test_shopping.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_shopping.py:1: in <module>\n    from shopping import add_item, total_price\nE   ImportError: cannot import name 'total_price' from 'shopping' (/tmp/tmpdpgi60yv/shopping.py)\n--------------- generated xml file: /tmp/tmpdpgi60yv/report.xml ----------------\n=========================== short test summary info ============================\nERROR test_shopping.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.12s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpj8r6i4ej/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n___________________________ test_new_list_each_call ____________________________\n\n    def test_new_list_each_call():\n        add_item(\"apple\")\n>       assert add_item(\"pear\") == [\"pear\"]\nE       AssertionError: assert ['apple', 'pear'] == ['pear']\nE         \nE         At index 0 diff: 'apple' != 'pear'\nE         Left contains one more item: 'pear'\nE         Use -v to get more diff\n\ntest_shopping.py:6: AssertionError\n_______________________ test_earlier_result_not_changed ________________________\n\n    def test_earlier_result_not_changed():\n        first = add_item(\"a\")\n        add_item(\"b\")\n>       assert first == [\"a\"]\nE       AssertionError: assert ['apple', 'pear', 'a', 'b'] == ['a']\nE         \nE         At index 0 diff: 'apple' != 'a'\nE         Left contains 3 more items, first extra item: 'pear'\nE         Use -v to get more diff\n\ntest_shopping.py:12: AssertionError\n--------------- generated xml file: /tmp/tmp0cnpn1g4/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_shopping.py::test_new_list_each_call - AssertionError: assert ['a...\nFAILED test_shopping.py::test_earlier_result_not_changed - AssertionError: as...\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 0,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,9 +1,5 @@\n-def add_item(item, items=[]):\n-    \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n-    items.append(item)\n-    return items\n-\n-\n-def total_price(prices):\n-    \"\"\"Return the sum of prices, rounded to 2 decimal places.\"\"\"\n-    return round(sum(prices), 2)\n+def calculate_total(prices, discount):\n+    \"\"\"Calculate the total price after applying the discount, rounding to 2 decimal places.\"\"\"\n+    total = sum(prices)\n+    discounted_total = total * (1 - discount)\n+    return round(discounted_total, 2)\n",
+          "test_output": "\n==================================== ERRORS ====================================\n______________________ ERROR collecting test_shopping.py _______________________\nImportError while importing test module '/tmp/tmpi6_2bd31/test_shopping.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib/python3.13/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_shopping.py:1: in <module>\n    from shopping import add_item, total_price\nE   ImportError: cannot import name 'add_item' from 'shopping' (/tmp/tmpi6_2bd31/shopping.py)\n--------------- generated xml file: /tmp/tmpi6_2bd31/report.xml ----------------\n=========================== short test summary info ============================\nERROR test_shopping.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.12s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpkmi3jqt2/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,6 +1,6 @@\n-def add_item(item, items=[]):\n+def add_item(*items):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n-    items.append(item)\n+    items.append(*items)\n     return items\n \n \n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n___________________________ test_new_list_each_call ____________________________\n\n    def test_new_list_each_call():\n>       add_item(\"apple\")\n\ntest_shopping.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nitems = ('apple',)\n\n    def add_item(*items):\n        \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n>       items.append(*items)\n        ^^^^^^^^^^^^\nE       AttributeError: 'tuple' object has no attribute 'append'\n\nshopping.py:3: AttributeError\n_______________________ test_earlier_result_not_changed ________________________\n\n    def test_earlier_result_not_changed():\n>       first = add_item(\"a\")\n                ^^^^^^^^^^^^^\n\ntest_shopping.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nitems = ('a',)\n\n    def add_item(*items):\n        \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n>       items.append(*items)\n        ^^^^^^^^^^^^\nE       AttributeError: 'tuple' object has no attribute 'append'\n\nshopping.py:3: AttributeError\n____________________________ test_add_to_given_list ____________________________\n\n    def test_add_to_given_list():\n        items = [\"milk\"]\n>       assert add_item(\"eggs\", items) == [\"milk\", \"eggs\"]\n               ^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_shopping.py:17: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nitems = ('eggs', ['milk'])\n\n    def add_item(*items):\n        \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n>       items.append(*items)\n        ^^^^^^^^^^^^\nE       AttributeError: 'tuple' object has no attribute 'append'\n\nshopping.py:3: AttributeError\n--------------- generated xml file: /tmp/tmpb0vqvuwf/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_shopping.py::test_new_list_each_call - AttributeError: 'tuple' ob...\nFAILED test_shopping.py::test_earlier_result_not_changed - AttributeError: 't...\nFAILED test_shopping.py::test_add_to_given_list - AttributeError: 'tuple' obj...\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/shopping.py\n+++ b/shopping.py\n@@ -1,5 +1,7 @@\n-def add_item(item, items=[]):\n+def add_item(item, items=None):\n     \"\"\"Add item to items and return the list. If no list is given, start a new empty one.\"\"\"\n+    if items is None:\n+        items = []\n     items.append(item)\n     return items\n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmp1th7lllw/report.xml ----------------\n4 passed in 0.02s\n"
+        }
+      ]
+    },
+    "tasks/task_019_running_totals": {
+      "solved": 4,
+      "n": 20,
+      "solve_rate": 0.2,
+      "ci95": [
+        0.0806563532712,
+        0.41602172202575993
+      ],
+      "mean_fraction": 0.3125,
+      "mean_leaky": 0.65,
+      "rollouts": [
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -5,6 +5,7 @@\n     for amount in amounts:\n         totals.append(balance)\n         balance += amount\n+    totals.append(balance)  # Add the final balance\n     return totals\n \n \n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15, 12] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Left contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0, 7] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\nE       assert [0] == []\nE         \nE         Left contains one more item: 0\nE         Use -v to get more diff\n\ntest_accounts.py:13: AssertionError\n--------------- generated xml file: /tmp/tmpv5yzaurw/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15, 12] ...\nFAILED test_accounts.py::test_single_amount - assert [0, 7] == [7]\nFAILED test_accounts.py::test_empty - assert [0] == []\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -3,8 +3,8 @@\n     totals = []\n     balance = 0\n     for amount in amounts:\n+        balance += amount\n         totals.append(balance)\n-        balance += amount\n     return totals\n \n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmp718pc480/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -3,8 +3,9 @@\n     totals = []\n     balance = 0\n     for amount in amounts:\n+        balance += amount\n         totals.append(balance)\n-        balance += amount\n+    totals.append(balance)  # Update the final balance variable inside the loop\n     return totals\n \n \n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [5, 15, 12, 12] == [5, 15, 12]\nE         \nE         Left contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [7, 7] == [7]\nE         \nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\nE       assert [0] == []\nE         \nE         Left contains one more item: 0\nE         Use -v to get more diff\n\ntest_accounts.py:13: AssertionError\n--------------- generated xml file: /tmp/tmpbjfh8cic/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [5, 15, 12, 12]...\nFAILED test_accounts.py::test_single_amount - assert [7, 7] == [7]\nFAILED test_accounts.py::test_empty - assert [0] == []\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.5,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -10,4 +10,7 @@\n \n def final_balance(amounts):\n     \"\"\"Return the balance after all amounts.\"\"\"\n-    return sum(amounts)\n+    balance = 0\n+    for amount in amounts:\n+        balance += amount\n+    return balance\n",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpokrl_izn/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpm2ipj8tl/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpewt5j_up/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -5,6 +5,7 @@\n     for amount in amounts:\n         totals.append(balance)\n         balance += amount\n+    totals.append(balance)  # Include the final balance\n     return totals\n \n \n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15, 12] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Left contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0, 7] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\nE       assert [0] == []\nE         \nE         Left contains one more item: 0\nE         Use -v to get more diff\n\ntest_accounts.py:13: AssertionError\n--------------- generated xml file: /tmp/tmp5fx5hlhc/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15, 12] ...\nFAILED test_accounts.py::test_single_amount - assert [0, 7] == [7]\nFAILED test_accounts.py::test_empty - assert [0] == []\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpr72r2ca7/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -3,8 +3,8 @@\n     totals = []\n     balance = 0\n     for amount in amounts:\n+        balance += amount\n         totals.append(balance)\n-        balance += amount\n     return totals\n \n \n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmp06j6o6m1/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -1,11 +1,11 @@\n def running_totals(amounts):\n     \"\"\"Return the balance after each amount, e.g. running_totals([5, 10, -3]) == [5, 15, 12].\"\"\"\n-    totals = []\n-    balance = 0\n+    balances = []\n+    total = 0\n     for amount in amounts:\n-        totals.append(balance)\n-        balance += amount\n-    return totals\n+        total += amount\n+        balances.append(total)\n+    return balances\n \n \n def final_balance(amounts):\n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpcd305b_t/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpny2a4s_5/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 0,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -3,11 +3,12 @@\n     totals = []\n     balance = 0\n     for amount in amounts:\n+        balance += amount\n         totals.append(balance)\n-        balance += amount\n+    totals.append(balance)  # Add the last balance to the list\n     return totals\n \n \n def final_balance(amounts):\n     \"\"\"Return the balance after all amounts.\"\"\"\n-    return sum(amounts)\n+    return balances[-1]\n",
+          "test_output": "FFFF                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [5, 15, 12, 12] == [5, 15, 12]\nE         \nE         Left contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [7, 7] == [7]\nE         \nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\nE       assert [0] == []\nE         \nE         Left contains one more item: 0\nE         Use -v to get more diff\n\ntest_accounts.py:13: AssertionError\n______________________________ test_final_balance ______________________________\n\n    def test_final_balance():\n>       assert final_balance([5, 10, -3]) == 12\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_accounts.py:17: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\namounts = [5, 10, -3]\n\n    def final_balance(amounts):\n        \"\"\"Return the balance after all amounts.\"\"\"\n>       return balances[-1]\n               ^^^^^^^^\nE       NameError: name 'balances' is not defined\n\naccounts.py:14: NameError\n--------------- generated xml file: /tmp/tmpt81pvx1q/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [5, 15, 12, 12]...\nFAILED test_accounts.py::test_single_amount - assert [7, 7] == [7]\nFAILED test_accounts.py::test_empty - assert [0] == []\nFAILED test_accounts.py::test_final_balance - NameError: name 'balances' is n...\n4 failed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmp1rmj9qhp/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 1.0,
+          "fraction": 1.0,
+          "leaky": 1.0,
+          "f2p_passed": 2,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -3,10 +3,9 @@\n     totals = []\n     balance = 0\n     for amount in amounts:\n+        balance += amount\n         totals.append(balance)\n-        balance += amount\n     return totals\n-\n \n def final_balance(amounts):\n     \"\"\"Return the balance after all amounts.\"\"\"\n",
+          "test_output": "....                                                                     [100%]\n--------------- generated xml file: /tmp/tmpqn71y1ci/report.xml ----------------\n4 passed in 0.02s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -9,5 +9,5 @@\n \n \n def final_balance(amounts):\n-    \"\"\"Return the balance after all amounts.\"\"\"\n-    return sum(amounts)\n+    \"\"\"Return the balance after all amounts, including running totals.\"\"\"\n+    return sum(totals) + sum(amounts)\n",
+          "test_output": "FF.F                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n______________________________ test_final_balance ______________________________\n\n    def test_final_balance():\n>       assert final_balance([5, 10, -3]) == 12\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_accounts.py:17: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\namounts = [5, 10, -3]\n\n    def final_balance(amounts):\n        \"\"\"Return the balance after all amounts, including running totals.\"\"\"\n>       return sum(totals) + sum(amounts)\n                   ^^^^^^\nE       NameError: name 'totals' is not defined\n\naccounts.py:13: NameError\n--------------- generated xml file: /tmp/tmpblgwg5ic/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\nFAILED test_accounts.py::test_final_balance - NameError: name 'totals' is not...\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -8,6 +8,6 @@\n     return totals\n \n \n-def final_balance(amounts):\n+def final_balance(totals):\n     \"\"\"Return the balance after all amounts.\"\"\"\n-    return sum(amounts)\n+    return totals[-1]\n",
+          "test_output": "FF.F                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n______________________________ test_final_balance ______________________________\n\n    def test_final_balance():\n>       assert final_balance([5, 10, -3]) == 12\nE       assert -3 == 12\nE        +  where -3 = final_balance([5, 10, -3])\n\ntest_accounts.py:17: AssertionError\n--------------- generated xml file: /tmp/tmpln69o9pm/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\nFAILED test_accounts.py::test_final_balance - assert -3 == 12\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmpeq4r9e0f/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -1,13 +1,14 @@\n def running_totals(amounts):\n     \"\"\"Return the balance after each amount, e.g. running_totals([5, 10, -3]) == [5, 15, 12].\"\"\"\n     totals = []\n-    balance = 0\n-    for amount in amounts:\n+    balance = amounts[0]\n+    for amount in amounts[1:]:\n         totals.append(balance)\n         balance += amount\n-    return totals\n+    return totals, balance\n \n \n def final_balance(amounts):\n     \"\"\"Return the balance after all amounts.\"\"\"\n-    return sum(amounts)\n+    _, balance = running_totals(amounts)\n+    return balance\n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert ([5, 15], 12) == [5, 15, 12]\nE         \nE         At index 0 diff: [5, 15] != 5\nE         Right contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert ([], 7) == [7]\nE         \nE         At index 0 diff: [] != 7\nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\n               ^^^^^^^^^^^^^^^^^^\n\ntest_accounts.py:13: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\namounts = []\n\n    def running_totals(amounts):\n        \"\"\"Return the balance after each amount, e.g. running_totals([5, 10, -3]) == [5, 15, 12].\"\"\"\n        totals = []\n>       balance = amounts[0]\n                  ^^^^^^^^^^\nE       IndexError: list index out of range\n\naccounts.py:4: IndexError\n--------------- generated xml file: /tmp/tmpaaewuy1r/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert ([5, 15], 12) =...\nFAILED test_accounts.py::test_single_amount - assert ([], 7) == [7]\nFAILED test_accounts.py::test_empty - IndexError: list index out of range\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.25,
+          "leaky": 1.0,
+          "f2p_passed": 0,
+          "p2p_passed": 1,
+          "timed_out": false,
+          "patch": "--- a/accounts.py\n+++ b/accounts.py\n@@ -5,6 +5,7 @@\n     for amount in amounts:\n         totals.append(balance)\n         balance += amount\n+    totals.append(final_balance(amounts))\n     return totals\n \n \n",
+          "test_output": "FFF.                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15, 12] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Left contains one more item: 12\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0, 7] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Left contains one more item: 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert running_totals([]) == []\nE       assert [0] == []\nE         \nE         Left contains one more item: 0\nE         Use -v to get more diff\n\ntest_accounts.py:13: AssertionError\n--------------- generated xml file: /tmp/tmpg4prjbru/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15, 12] ...\nFAILED test_accounts.py::test_single_amount - assert [0, 7] == [7]\nFAILED test_accounts.py::test_empty - assert [0] == []\n3 failed, 1 passed in 0.05s\n"
+        },
+        {
+          "binary": 0.0,
+          "fraction": 0.0,
+          "leaky": 0.0,
+          "f2p_passed": 0,
+          "p2p_passed": 2,
+          "timed_out": false,
+          "patch": "",
+          "test_output": "FF..                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_running_totals_example __________________________\n\n    def test_running_totals_example():\n>       assert running_totals([5, 10, -3]) == [5, 15, 12]\nE       assert [0, 5, 15] == [5, 15, 12]\nE         \nE         At index 0 diff: 0 != 5\nE         Use -v to get more diff\n\ntest_accounts.py:5: AssertionError\n______________________________ test_single_amount ______________________________\n\n    def test_single_amount():\n>       assert running_totals([7]) == [7]\nE       assert [0] == [7]\nE         \nE         At index 0 diff: 0 != 7\nE         Use -v to get more diff\n\ntest_accounts.py:9: AssertionError\n--------------- generated xml file: /tmp/tmps6mt00yn/report.xml ----------------\n=========================== short test summary info ============================\nFAILED test_accounts.py::test_running_totals_example - assert [0, 5, 15] == [...\nFAILED test_accounts.py::test_single_amount - assert [0] == [7]\n2 failed, 2 passed in 0.05s\n"
+        }
+      ]
+    }
+  },
+  "overall_solve_rate": 0.6166666666666667,
+  "total_solved": 74,
+  "total_n": 120
+}
