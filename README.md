@@ -20,7 +20,7 @@ I wrote 20 small bug-fix tasks, each one a tiny Python repository with one buggy
 |:---------|:------|
 | Total tasks | 20 |
 | Train / held-out split | 14 / 6 |
-| Bug categories | 13 (off-by-one, wrong operator, mutable default argument, wrong base case, etc.) |
+| Bug categories | 13 (off-by-one, wrong operator, mutable default argument, missing edge case, etc.) |
 | Tasks with two bugs | 2 (task_016, task_017) |
 | Tasks with a hint comment in the source | 7 |
 
@@ -86,7 +86,7 @@ The final setup is not what I started with. Most of the work was figuring out wh
 
 **Phase 2: Proving the training loop works at all.** Before training on all tasks, I trained on a single task (task_001) for 30 steps to make sure the loop could actually learn something. Solve rate went from 45% (9/20) to 95% (19/20) on that task. That doesn't show generalization, but it shows the gradients, log probs, and LoRA updates are wired correctly.
 
-**Phase 3: Running out of memory.** The first full training run crashed with a CUDA out-of-memory error at step 16, on a task with a long file. Turning on gradient checkpointing, clearing the cache between steps, disabling the KV cache during the training forward pass, and running backward one turn at a time fixed it. Checkpoints are saved every 5 steps, so the run resumed from step 15 instead of starting over.
+**Phase 3: Running out of memory.** The first full training run crashed with a CUDA out-of-memory error at step 16, on a task with a long file. Turning on gradient checkpointing, clearing the cache between steps, disabling the KV cache during the training forward pass, and setting PyTorch's `expandable_segments` option fixed it. Checkpoints are saved every 5 steps, so the run resumed from step 15 instead of starting over.
 
 **Phase 4: Moving off Colab.** I hit the free Colab GPU limit partway through, so all the final training and evaluation runs were done on Kaggle notebooks (T4 GPU), running in the background.
 
@@ -106,11 +106,11 @@ Solve rate alone doesn't say why a rollout failed. `failure_analysis.py` puts ev
 | Category | Meaning |
 |:---------|:--------|
 | `solved` | All tests pass |
-| `no_change` | The model never wrote a file |
+| `no_change` | The file was never changed |
 | `syntax_error` | The written file doesn't parse |
 | `broken_import` | The tests can't import the file (e.g. a function was deleted or renamed) |
 | `timeout` | The tests took longer than 30 seconds |
-| `broke_existing` | The bug got fixed, but a test that used to pass now fails |
+| `broke_existing` | A test that used to pass now fails (whether or not the bug got fixed) |
 | `partial_fix` | Some but not all of the F2P tests pass |
 | `not_fixed` | The file was changed, but none of the F2P tests pass |
 
@@ -146,7 +146,7 @@ The binary model improved by 15 points on tasks it never trained on, and that's 
 
 ![Held-out solve rate per task](results/figures/heldout_per_task.png)
 
-Most of the gain comes from 007 and 019, the two tasks the base model was worst at. On 006 and 018 the trained models are flat or slightly worse. With only 6 tasks, this matters. A task-level test (sign-flip permutation over the 6 tasks) gives p = 0.156 for the binary model, and p = 0.19 if task 007 is removed. So the improvement is real at the rollout level, but 6 tasks isn't enough to say it holds across task types.
+Most of the gain comes from 007 and 019, the two tasks the base model was worst at. On 006 and 018 the trained models are flat or slightly worse. With only 6 tasks, this matters. A task-level test (sign-flip permutation over the 6 tasks) gives p = 0.156 for the binary model, and p = 0.31 if task 007 is removed. So the improvement is real at the rollout level, but 6 tasks isn't enough to say it holds across task types.
 
 ### Training Curves
 
@@ -175,7 +175,7 @@ The leaky run's training curve looks the best, but that's misleading. Its traini
 
 ![Failure categories](results/figures/failure_categories.png)
 
-This changed how I read the results. The biggest single shift isn't in fixing ability, it's in `no_change`. A quarter of the base model's rollouts never wrote a file at all, they used up their 4 turns reading files or sending commands the environment didn't support. Training cut that from 32 to 9 (p = 0.0001). **Most of what training taught the model was to actually deliver its fix**, not to find better fixes.
+This changed how I read the results. The biggest single shift isn't in fixing ability, it's in `no_change`. A quarter of the base model's rollouts ended with the file unchanged. The evaluation didn't save transcripts, so I can't tell how many of those never tried to write versus wrote something that got rejected. Training cut that from 32 to 9 (p = 0.0001). **Most of what training taught the model was to actually deliver its fix**, not to find better fixes.
 
 The cost of that is more destructive rewrites. `broke_existing` went from 12 to 21 for both binary and leaky (p = 0.09). The model now writes the file more often, and sometimes it rewrites more than it should and breaks a function that was working. Leaky has the most broken imports and the most deleted functions (6 rollouts deleted a function entirely vs. 3 for base), which fits what it was rewarded for, since any change at all got full credit.
 
@@ -185,7 +185,7 @@ The cost of that is more destructive rewrites. `broke_existing` went from 12 to 
 
 1. **Training on 14 tasks for 40 steps improved held-out solve rate from 52.5% to 67.5%** with the binary reward. That's significant at the rollout level (p = 0.018) but not at the task level with only 6 held-out tasks.
 
-2. **The improvement is mostly about behavior, not skill.** The trained model stops reading and starts writing. The share of rollouts where it never wrote a file dropped from 27% to 8%.
+2. **The improvement is mostly about behavior, not skill.** The trained model is much more likely to actually change the file. The share of rollouts that ended with the file unchanged dropped from 27% to 8%.
 
 3. **Partial credit didn't help.** I expected fraction to match or beat binary. It came in lower (61.7% vs 67.5%), and it was the least effective at fixing the `no_change` problem (18 vs 9). Giving partial credit for a file that passes some tests might reward half-fixes that look like progress.
 
