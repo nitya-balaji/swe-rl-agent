@@ -115,7 +115,15 @@
   54% solved in round 3; 12 skipped steps) but not yet on held-out after 40 steps.
   Predictions: leaky reward rises fastest - confirmed; leaky held-out doesn't improve - not
   confirmed; fraction gives signal on hard tasks - confirmed in training, no held-out gain.
-
+- **2026-12-21** Failure analysis (failure_analysis.py, reports in results/):
+  no_change (file never changed) base 32/120 (27%) -> binary 9 (8%), leaky 9 (8%),
+  fraction 18 (15%) (p=0.0001, 0.0001, 0.026): training mainly taught the model to deliver
+  its fix; explains why leaky helped as much as binary. Side effect: broke_existing (other
+  tests now fail) 12 -> 21 for binary and leaky (p=0.09), 16 for fraction; leaky had the
+  most destructive rewrites (6 broken imports / 6 deleted functions vs 1 for binary; small
+  counts). not_fixed stayed small (base 10, trained 5-7). Limitation: no transcripts saved,
+  so no_change can't be split into its causes.
+  
 ## Failure modes seen so far (for the failure analysis)
 
 - writes the fix in a ```python block instead of using cat > (nothing changes)
