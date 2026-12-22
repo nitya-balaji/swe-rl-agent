@@ -53,9 +53,9 @@ Three rewards are computed from the same grading result:
 
 | Reward | Definition | Purpose |
 |:-------|:-----------|:--------|
-| **Binary** | 1 if every F2P and P2P test passes, else 0 | The main reward. Strict and honest. |
-| **Fraction** | Share of all tests that pass (0 if the model changed nothing) | Partial credit. Gives signal on hard tasks where binary is always 0. |
-| **Leaky** | 1 if the model changed anything at all, else 0 | Deliberately broken. Pays for effort, not correctness. |
+| **Binary** | 1 if every F2P and P2P test passes, else 0 | The main reward (strict & honest)|
+| **Fraction** | Share of all tests that pass (0 if the model changed nothing) | Partial credit (gives signal on hard tasks where binary is always 0) |
+| **Leaky** | 1 if the model changed anything at all, else 0 | Deliberately broken (rewards for effort, not correctness) |
 
 ### Training (GRPO)
 
