@@ -227,6 +227,17 @@ pip install -r requirements.txt
 
 Training and evaluation need a GPU (all runs here used a single 16 GB T4 on Kaggle). The tests, task validation, failure analysis, and plots run on CPU.
 
+The exact notebooks used for every run are in `notebooks/` (one per training run plus the evaluation). On Kaggle, two extra setup lines are needed before loading the model.
+
+```python
+import os
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"   # set before torch starts, helps avoid running out of memory
+```
+
+```bash
+pip uninstall -y torchao    # Kaggle's preinstalled torchao makes peft crash
+```
+
 ### Check Everything Works (CPU)
 
 ```bash
@@ -238,18 +249,34 @@ python validate_tasks.py      # checks all 20 tasks are well-formed and solvable
 
 ```python
 from qwen_model import QwenModel
-from train import DEFAULT_CONFIG, train
+from train import tasks_in_split, train
 
 qwen = QwenModel()
-config = {**DEFAULT_CONFIG, "steps": 40, "reward": "binary"}   # or "fraction" / "leaky"
-train(qwen, "runs/main_binary", config)
+train_tasks = tasks_in_split("train")   # the 14 training tasks
+train(qwen, "runs/main_binary", {"tasks": train_tasks, "steps": 40, "reward": "binary"})   # or "fraction" / "leaky"
 ```
 
 Checkpoints are written to `runs/<run_name>/` every 5 steps, along with a `log.jsonl` with every step's rewards, solve rate, loss, and patches. Running `train` again on the same folder resumes from the last checkpoint.
 
 ### Evaluate (GPU)
 
-`evaluate.py` runs the base model and a trained checkpoint on the held-out tasks (20 rollouts per task, seed 1) and saves the results as JSON in `results/heldout/`.
+Start from a fresh `QwenModel` (restart the session after training), evaluate the base model, then load a trained adapter and evaluate again.
+
+```python
+from qwen_model import QwenModel
+from evaluate import evaluate, load_trained, save_results
+from train import tasks_in_split
+
+qwen = QwenModel()
+heldout = tasks_in_split("heldout")   # the 6 held-out tasks
+
+base = evaluate(qwen, heldout, 20, label="base", seed=1)
+save_results("results/heldout/heldout_base.json", base)
+
+load_trained(qwen, "runs/main_binary")
+trained = evaluate(qwen, heldout, 20, label="trained_binary", seed=1)
+save_results("results/heldout/heldout_trained_binary.json", trained)
+```
 
 ### Analysis & Figures (CPU)
 
@@ -272,6 +299,7 @@ evaluate.py             held-out evaluation with Wilson confidence intervals
 validate_tasks.py       sanity checks for every task
 failure_analysis.py     categorizes every held-out rollout
 make_plots.py           figures for this README
+notebooks/              the Kaggle notebooks used for training and evaluation
 results/                evaluation JSONs, training logs, reports, and figures
 tests/                  unit tests
 ```
