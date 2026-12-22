@@ -78,7 +78,7 @@ Training uses GRPO with a LoRA adapter on Qwen2.5-Coder-1.5B-Instruct. For each 
 | Seed | 0 |
 | Hardware | single T4 GPU (16 GB) |
 
-### Methodology Journey
+### Methodology
 
 The final setup is not what I started with. Most of the work was figuring out why things didn't work.
 
