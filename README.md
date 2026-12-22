@@ -63,7 +63,7 @@ Training uses GRPO with a LoRA adapter on Qwen2.5-Coder-1.5B-Instruct. For each 
 
 1. **Pick a task:** The schedule is balanced, every task appears once per round in a shuffled order, so no task is over-represented.
 2. **Run rollouts:** The model attempts that task 8 times.
-3. **Compute advantages:** Each rollout is graded and its advantage is `(reward − group mean) / group std dev`. A rollout that did better than its siblings gets pushed up, one that did worse gets pushed down.
+3. **Compute advantages:** Each rollout is graded and its advantage is `(reward − group mean) / group std dev`. A rollout that did better than the rest of its group gets pushed up, one that did worse gets pushed down.
 4. **Skip ties:** If all 8 rewards are the same (all solved or all failed), there's nothing to compare, so the step is skipped.
 5. **Update:** Compute the log probability of every token the model generated, using the exact token IDs from generation (no re-tokenizing), and update the LoRA weights.
 
