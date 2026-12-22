@@ -1,19 +1,10 @@
-"""Figures for the README, made from the saved results.
-
-Usage (from the repo root):
-    python make_plots.py
-
-Reads:   results/heldout/*.json        (held-out evaluations)
-         results/training/*_log.jsonl  (training logs of the three runs)
-Writes:  results/figures/*.png
-"""
 import json
 import math
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")   # draw to files, no window
+matplotlib.use("Agg") #save to files, no window
 import matplotlib.pyplot as plt
 
 from failure_analysis import CATEGORIES, analyze
@@ -21,7 +12,7 @@ from failure_analysis import CATEGORIES, analyze
 RESULTS = Path("results")
 FIGURES = RESULTS / "figures"
 
-# one color per model, used in every figure (base is the neutral reference)
+#same color per model in every figure (base is gray)
 MODELS = ["base", "binary", "fraction", "leaky"]
 COLORS = {"base": "#9a9a9a", "binary": "#257de0", "fraction": "#f47230", "leaky": "#00b894"}
 LABELS = {"base": "base (no training)", "binary": "binary reward",
@@ -34,8 +25,8 @@ TEXT_2 = "#666666"
 GRID = "#e6e6e6"
 
 
+#same as evaluate.py, copied so this doesn't need torch
 def wilson_interval(successes, n, z=1.96):
-    """95% Wilson interval (same formula as evaluate.py; copied so this script doesn't need torch)."""
     if n == 0:
         return (0.0, 1.0)
     p = successes / n
@@ -46,7 +37,6 @@ def wilson_interval(successes, n, z=1.96):
 
 
 def style(ax):
-    """Recessive axes: no top/right spines, light horizontal grid behind the marks."""
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
@@ -67,8 +57,6 @@ def load_heldout():
     return {m: json.loads((RESULTS / "heldout" / f).read_text()) for m, f in HELDOUT_FILES.items()
             if (RESULTS / "heldout" / f).exists()}
 
-
-# ---------- 1. held-out solve rate, overall ----------
 
 def plot_heldout_overall(heldout):
     models = [m for m in MODELS if m in heldout]
@@ -91,19 +79,16 @@ def plot_heldout_overall(heldout):
     save(fig, "heldout_overall.png")
 
 
-# ---------- 2. held-out solve rate, per task ----------
-
 def plot_heldout_per_task(heldout):
     models = [m for m in MODELS if m in heldout]
     tasks = list(heldout["base"]["tasks"])
     width = 0.8 / len(models)
     fig, ax = plt.subplots(figsize=(9, 3.8))
     for j, m in enumerate(models):
-        xs = [i + (j - (len(models) - 1) / 2) * width for i in range(len(tasks))]
+        xs = [i + (j - (len(models) - 1) / 2) * width for i in range(len(tasks))] #offset each model's bar within the group
         rates = [heldout[m]["tasks"][t]["solve_rate"] for t in tasks]
         ax.bar(xs, rates, width=width, color=COLORS[m], edgecolor="white", linewidth=2, label=LABELS[m])
-    # "task_007_reverse_words" -> "007\nreverse_words" (two lines, so neighbouring names don't collide)
-    names = [Path(t).name.replace("task_", "").replace("_", "\n", 1) for t in tasks]
+    names = [Path(t).name.replace("task_", "").replace("_", "\n", 1) for t in tasks] #e.g. task_007_reverse_words -> 007\nreverse_words so labels don't overlap
     ax.set_xticks(range(len(tasks)), names, fontsize=9)
     ax.set_ylim(0, 1.0)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
@@ -114,8 +99,6 @@ def plot_heldout_per_task(heldout):
     style(ax)
     save(fig, "heldout_per_task.png")
 
-
-# ---------- 3. failure categories ----------
 
 def plot_failure_categories():
     analysis = analyze(RESULTS / "heldout", "tasks")
@@ -139,8 +122,6 @@ def plot_failure_categories():
     save(fig, "failure_categories.png")
 
 
-# ---------- 4-5. training ----------
-
 def load_log(reward):
     path = RESULTS / "training" / f"{reward}_log.jsonl"
     if not path.exists():
@@ -148,12 +129,12 @@ def load_log(reward):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
+#one round = one pass over the 14 train tasks
 def plot_training_rounds(logs, tasks_per_round=14):
-    """Training-time solve rate per round (one round = one pass over the train tasks)."""
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     for reward, log in logs.items():
         rounds = {}
-        for i, r in enumerate(log):          # i-th logged step, counted from 0
+        for i, r in enumerate(log):
             k = i // tasks_per_round + 1
             rounds.setdefault(k, []).append(r["solve_rate"])
         xs = sorted(rounds)
@@ -179,9 +160,8 @@ def moving_average(values, window=5):
             for i in range(len(values))]
 
 
+#both lines are shares of the same 8 rollouts so they can share an axis
 def plot_leaky_reward_vs_solve(log):
-    """The leaky run's training reward against the share of its rollouts that were real fixes.
-    Both are proportions of the same 8 rollouts per step, so they share one axis."""
     steps = [r["step"] for r in log]
     reward = moving_average([r["mean_reward"] for r in log])
     solved = moving_average([r["solve_rate"] for r in log])

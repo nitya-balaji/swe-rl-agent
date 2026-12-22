@@ -2,8 +2,6 @@ from pathlib import Path
 
 from mock_env import MockEnv
 
-# build paths from this test file's location, so the tests work
-# no matter which folder pytest is run from
 REPO_ROOT = Path(__file__).parent.parent
 TASK = REPO_ROOT / "tasks" / "task_001_fibonacci"
 
@@ -11,8 +9,8 @@ BUGGY_LINE = "    return fibonacci(n-1) + fibonacci(n-1)"
 FIXED_LINE = "    return fibonacci(n-1) + fibonacci(n-2)"
 
 
+#the fixed file might not end in a newline and the write needs one before EOF
 def fixed_contents():
-    """The reference fix (oracle), guaranteed to end with a newline."""
     text = (TASK / "fixed" / "source_file.py").read_text()
     if not text.endswith("\n"):
         text += "\n"
@@ -20,19 +18,14 @@ def fixed_contents():
 
 
 def oracle_write_command():
-    """A cat > heredoc command that overwrites source_file.py with the fix."""
     return "cat > source_file.py <<'EOF'\n" + fixed_contents() + "EOF"
 
-
-# ---------- loading ----------
 
 def test_loads_buggy_files():
     env = MockEnv(TASK)
     assert "source_file.py" in env.files
     assert BUGGY_LINE in env.files["source_file.py"]
 
-
-# ---------- read-only commands ----------
 
 def test_ls_lists_files():
     env = MockEnv(TASK)
@@ -58,8 +51,6 @@ def test_cat_missing_file_lists_existing_files():
     assert "source_file.py" in result
 
 
-# ---------- unsupported and empty commands ----------
-
 def test_unsupported_command():
     env = MockEnv(TASK)
     assert "not supported" in env.run("rm source_file.py")
@@ -69,8 +60,8 @@ def test_unsupported_multiline_command_shows_only_first_line():
     env = MockEnv(TASK)
     result = env.run("#!/bin/bash\necho hello\necho world")
     assert result.startswith("Command not supported")
-    assert "#!/bin/bash" in result      # the first line is shown
-    assert "echo world" not in result   # the rest of the script is not echoed back
+    assert "#!/bin/bash" in result
+    assert "echo world" not in result
 
 
 def test_unsupported_command_lists_available_commands():
@@ -83,14 +74,10 @@ def test_empty_command_returns_message():
     assert "Empty command" in env.run("")
 
 
-# ---------- patch with no edits ----------
-
 def test_patch_empty_without_edits():
     env = MockEnv(TASK)
     assert env.patch() == ""
 
-
-# ---------- write command ----------
 
 def test_oracle_write_replaces_file():
     env = MockEnv(TASK)
@@ -112,12 +99,13 @@ def test_originals_untouched_after_write():
 
 def test_write_without_end_marker_is_rejected():
     env = MockEnv(TASK)
-    command = "cat > source_file.py <<'EOF'\n" + fixed_contents()  # no EOF line
+    command = "cat > source_file.py <<'EOF'\n" + fixed_contents()
     result = env.run(command)
     assert "not found" in result
-    assert BUGGY_LINE in env.files["source_file.py"]  # file unchanged
+    assert BUGGY_LINE in env.files["source_file.py"]
 
 
+#new files are blocked on purpose (a conftest.py could change how the tests run)
 def test_write_to_new_file_is_blocked():
     env = MockEnv(TASK)
     result = env.run("cat > conftest.py <<'EOF'\nprint('hi')\nEOF")
@@ -129,10 +117,8 @@ def test_append_is_rejected():
     env = MockEnv(TASK)
     result = env.run("cat >> source_file.py <<'EOF'\nx = 1\nEOF")
     assert "not supported" in result
-    assert env.patch() == ""  # file unchanged
+    assert env.patch() == ""
 
-
-# ---------- patch after an edit ----------
 
 def test_patch_shows_the_fix():
     env = MockEnv(TASK)

@@ -14,9 +14,8 @@ TESTS = (
 )
 
 
+#builds a small valid task in a temp folder (kwargs override metadata fields)
 def make_task(root, name="task_900_calc", buggy=BUGGY, fixed=FIXED, tests=TESTS, **metadata_changes):
-    """Write a small valid task (add() subtracts instead of adding) into root/name,
-    with any pieces replaced to break it on purpose."""
     task = Path(root) / name
     for folder in ("buggy", "fixed", "tests"):
         (task / folder).mkdir(parents=True)
@@ -58,7 +57,6 @@ def test_catches_missing_final_newline(tmp_path):
 
 
 def test_catches_fail_to_pass_test_that_passes_on_buggy_code(tmp_path):
-    # test_mul passes on the buggy code, so listing it as FAIL_TO_PASS is wrong
     problems = validate_task(make_task(tmp_path, fail_to_pass=["test_add", "test_mul"], pass_to_pass=[]))
     assert any("passes on the buggy code" in p for p in problems)
 

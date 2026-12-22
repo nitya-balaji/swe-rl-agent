@@ -11,16 +11,14 @@ SPLITS = {"train", "heldout"}
 
 
 def _read_files(folder):
-    """{file name: contents} for the files directly inside a folder."""
     return {p.name: p.read_text() for p in sorted(Path(folder).iterdir()) if p.is_file()}
 
 
+#returns a list of problems (empty list = task is fine)
 def validate_task(task_path):
-    """Check one task folder. Returns a list of problems (an empty list means the task is valid)."""
     task = Path(task_path)
     problems = []
 
-    # ---------- 1. structure ----------
     for folder in ("buggy", "fixed", "tests"):
         if not (task / folder).is_dir():
             problems.append(f"missing folder {folder}/")
@@ -28,7 +26,7 @@ def validate_task(task_path):
         if not (task / file).is_file():
             problems.append(f"missing file {file}")
     if problems:
-        return problems   # the other checks need these to exist
+        return problems
 
     buggy = _read_files(task / "buggy")
     fixed = _read_files(task / "fixed")
@@ -60,7 +58,6 @@ def validate_task(task_path):
     if "source_file" in metadata and metadata["source_file"] not in buggy:
         problems.append(f"source_file '{metadata['source_file']}' is not in buggy/")
 
-    # ---------- 2. every file ends with a newline ----------
     for folder, files in (("buggy", buggy), ("fixed", fixed), ("tests", tests)):
         for name, text in files.items():
             if text and not text.endswith("\n"):
@@ -69,7 +66,7 @@ def validate_task(task_path):
     if issue and not issue.endswith("\n"):
         problems.append("issue.txt doesn't end with a newline")
 
-    # ---------- 3. hidden tests import the source by bare module name ----------
+    #tests have to import the source by bare name bc the grader copies everything into one flat folder
     module_names = {Path(name).stem for name in buggy if name.endswith(".py")}
     for name, text in tests.items():
         imported = re.findall(r"^\s*(?:from|import)\s+([\w.]+)", text, flags=re.MULTILINE)
@@ -80,7 +77,6 @@ def validate_task(task_path):
             problems.append(f"tests/{name} doesn't import any source module by bare name "
                             f"(expected one of {sorted(module_names)})")
 
-    # ---------- 4. test lists match the test functions ----------
     f2p = metadata.get("fail_to_pass", [])
     p2p = metadata.get("pass_to_pass", [])
     defined = set()
@@ -98,9 +94,9 @@ def validate_task(task_path):
                         f"(the grader would ignore its result)")
 
     if problems:
-        return problems   # don't run the tests on a task with a broken setup
+        return problems
 
-    # ---------- 5. behavior: run the hidden tests with the real grader ----------
+    #actually run the tests -> F2P should fail and P2P should pass on the buggy code, everything should pass on the fixed code
     on_buggy = grade(task, buggy)
     for name in f2p:
         if on_buggy["tests"][name]:
@@ -120,8 +116,6 @@ def validate_task(task_path):
 
 
 def validate_all(tasks_dir="tasks"):
-    """Validate every task folder and print a report plus a summary of the task set.
-    Returns True if every task is valid."""
     task_dirs = sorted(p for p in Path(tasks_dir).iterdir() if p.is_dir())
     all_ok = True
     splits, categories, hints = Counter(), Counter(), Counter()

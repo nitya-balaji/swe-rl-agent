@@ -5,11 +5,9 @@ from harness import TASK_START
 FIXED_FILE = Path(__file__).parent / "tasks" / "task_001_fibonacci" / "fixed" / "source_file.py"
 
 
+#fake model for testing the harness (ignores the messages and just follows a script)
 def scripted_model(messages):
-    """A fake model for testing the harness. It ignores what the messages say
-    and replies with a fixed script, based on how many turns it has taken."""
-    # count only the agent's own replies: the few-shot example before TASK_START
-    # also contains assistant messages, and those aren't turns this model took
+    #skip the few-shot example, its assistant messages aren't turns this model took
     turns_so_far = sum(1 for m in messages[TASK_START:] if m["role"] == "assistant")
 
     if turns_so_far == 0:
@@ -17,8 +15,7 @@ def scripted_model(messages):
 
     if turns_so_far == 1:
         fixed = FIXED_FILE.read_text()
-        # the file may not end with a newline; without one, EOF would be glued
-        # onto the last line of code and MockEnv would reject the write
+        #without a trailing newline EOF gets glued to the last line and MockEnv rejects the write
         if not fixed.endswith("\n"):
             fixed += "\n"
         return (

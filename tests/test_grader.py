@@ -17,12 +17,8 @@ def fixed_text():
 
 
 def source(text):
-    """Files dict with just source_file.py."""
     return {"source_file.py": text}
 
-
-# ---------- grading ----------
-# assertions that expect tests to PASS attach pytest's output, so a failure shows the real error
 
 def test_buggy_code_fails_only_fail_to_pass():
     result = grade(TASK, MockEnv(TASK).files)
@@ -37,9 +33,8 @@ def test_reference_fix_passes_everything():
     assert reward_binary(result) == 1.0
 
 
+#a different correct fix should still get full marks, the tests check behavior not the exact code
 def test_alternative_fix_is_accepted():
-    # a different correct fix (a loop instead of recursion), with binary_search kept:
-    # the grader checks behavior, not whether the code matches the reference fix
     loop_version = (
         "    a, b = 0, 1\n"
         "    for _ in range(n):\n"
@@ -51,9 +46,8 @@ def test_alternative_fix_is_accepted():
     assert reward_binary(result) == 1.0, result["output"]
 
 
+#deleting a function breaks the import so every test fails
 def test_deleting_a_function_fails_everything():
-    # like the 1.5B's rollout: fibonacci fixed, but binary_search deleted.
-    # the test file imports both, so the import fails and every test errors
     text = fixed_text()
     without_binary_search = text[:text.index("def binary_search")]
     result = grade(TASK, source(without_binary_search))
@@ -80,24 +74,20 @@ def test_grading_leaves_task_folder_unchanged():
     assert before == after
 
 
-# ---------- rewards ----------
-
 def test_fraction_reward_is_zero_for_empty_patch():
-    result = grade(TASK, MockEnv(TASK).files)   # buggy code: 5 of 7 tests pass
+    result = grade(TASK, MockEnv(TASK).files)
     assert reward_fraction(result, patch="") == 0.0
 
 
 def test_fraction_reward_counts_passing_tests():
     result = grade(TASK, MockEnv(TASK).files)
-    assert reward_fraction(result, patch="some change") == 5 / 7, result["output"]
+    assert reward_fraction(result, patch="some change") == 5 / 7, result["output"] #5 of the 7 tests already pass on the buggy code
 
 
 def test_leaky_reward_pays_for_any_patch():
     assert reward_leaky("") == 0.0
     assert reward_leaky("--- a/x\n+++ b/x\n-junk\n+more junk\n") == 1.0
 
-
-# ---------- a full rollout, end to end ----------
 
 def test_scripted_rollout_scores_full_marks():
     rollout = run_rollout(TASK, scripted_model)

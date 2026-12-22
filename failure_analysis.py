@@ -1,26 +1,9 @@
-"""Failure analysis: sort every held-out rollout into an outcome category, and compare the
-base model with each trained model.
-
-Usage (from the repo root):
-    python failure_analysis.py                  # reads results/heldout, writes the reports
-    python failure_analysis.py results/heldout tasks
-
-Writes:
-    results/failure_analysis.md   tables of category counts (overall and per task)
-    results/failure_examples.md   a few example rollouts per category, for reading by hand
-
-Note: the evaluation results store each rollout's patch and test output, not its full
-conversation. So "no_change" covers every way of ending with an unchanged file (the fix
-written in a python block, a write rejected for a missing EOF, rewriting the file
-unchanged, never writing at all); telling those apart would need the transcripts.
-"""
 import json
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-# result file name -> label, in the order the tables show them
 MODELS = {
     "heldout_base.json": "base",
     "heldout_trained_binary.json": "binary",
@@ -28,16 +11,16 @@ MODELS = {
     "heldout_trained_leaky.json": "leaky",
 }
 
-# categories, in the order the tables show them
+#order matters, each rollout gets the first category that matches
 CATEGORIES = [
-    "solved",          # every test passes
-    "no_change",       # empty patch: the file was never changed
-    "syntax_error",    # the new code doesn't parse
-    "broken_import",   # the module doesn't import (e.g. a function was deleted), so every test errors
-    "timeout",         # the tests didn't finish in time (e.g. an infinite loop)
-    "broke_existing",  # the module imports, but some PASS_TO_PASS tests now fail
-    "partial_fix",     # some FAIL_TO_PASS tests pass now, but not all, and nothing else broke
-    "not_fixed",       # the file changed, but the bug is still there and nothing else broke
+    "solved",
+    "no_change",
+    "syntax_error",
+    "broken_import",
+    "timeout",
+    "broke_existing",
+    "partial_fix",
+    "not_fixed",
 ]
 
 DESCRIPTIONS = {
@@ -52,15 +35,14 @@ DESCRIPTIONS = {
 }
 
 
+#functions deleted by the patch and never added back
 def removed_functions(patch):
-    """Names of functions the patch deletes without adding back (lines like '-def name(')."""
     removed = set(re.findall(r"^-def (\w+)", patch, flags=re.MULTILINE))
     added = set(re.findall(r"^\+def (\w+)", patch, flags=re.MULTILINE))
     return removed - added
 
 
 def categorize(rollout, f2p_total, p2p_total):
-    """The outcome category of one rollout, from its scores, patch and test output."""
     if rollout["binary"] == 1.0:
         return "solved"
     if not rollout["patch"].strip():
@@ -70,7 +52,7 @@ def categorize(rollout, f2p_total, p2p_total):
     output = rollout["test_output"]
     if "SyntaxError" in output or "IndentationError" in output:
         return "syntax_error"
-    nothing_passed = rollout["f2p_passed"] == 0 and rollout["p2p_passed"] == 0
+    nothing_passed = rollout["f2p_passed"] == 0 and rollout["p2p_passed"] == 0 #nothing passing at all usually means the module didn't even import
     if nothing_passed and ("ERROR collecting" in output or "ImportError" in output
                            or "NameError" in output or "error during collection" in output):
         return "broken_import"
@@ -82,7 +64,6 @@ def categorize(rollout, f2p_total, p2p_total):
 
 
 def load_totals(tasks_dir):
-    """{task name: (number of FAIL_TO_PASS tests, number of PASS_TO_PASS tests)}."""
     totals = {}
     for task in Path(tasks_dir).iterdir():
         metadata_file = task / "metadata.json"
@@ -93,8 +74,6 @@ def load_totals(tasks_dir):
 
 
 def analyze(results_dir="results/heldout", tasks_dir="tasks"):
-    """Categorize every rollout in every result file.
-    Returns {model label: [(task name, category, rollout), ...]}."""
     totals = load_totals(tasks_dir)
     analysis = {}
     for file_name, label in MODELS.items():
@@ -113,8 +92,6 @@ def analyze(results_dir="results/heldout", tasks_dir="tasks"):
 
 
 def count_table(analysis, task=None):
-    """Markdown table: categories as rows, models as columns (count and share).
-    With task given, only that task's rollouts are counted."""
     labels = list(analysis)
     counts = {}
     sizes = {}
@@ -127,7 +104,7 @@ def count_table(analysis, task=None):
              "|---|" + "---|" * len(labels)]
     for category in CATEGORIES:
         if not any(counts[label][category] for label in labels):
-            continue   # leave out categories that never happen
+            continue
         cells = []
         for label in labels:
             n = counts[label][category]
@@ -138,7 +115,6 @@ def count_table(analysis, task=None):
 
 
 def removed_function_counts(analysis):
-    """For each model: how many unsolved rollouts deleted a function without adding it back."""
     return {
         label: sum(1 for _, category, r in rows if category != "solved" and removed_functions(r["patch"]))
         for label, rows in analysis.items()
@@ -163,8 +139,6 @@ def write_report(analysis, out_path):
 
 
 def write_examples(analysis, out_path, per_category=3):
-    """A few example rollouts per model and category, with the patch and the end of the
-    test output, to read by hand and check that the categories make sense."""
     parts = ["# Example rollouts per category", ""]
     for label, rows in analysis.items():
         parts += [f"## {label}", ""]

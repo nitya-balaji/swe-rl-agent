@@ -6,14 +6,13 @@ from failure_analysis import analyze, categorize, count_table, removed_functions
 REPO_ROOT = Path(__file__).parent.parent
 
 
+#fake rollout record with the same keys evaluate.py saves
 def rollout(binary=0.0, patch="--- a/x.py\n+++ b/x.py\n-a\n+b\n", f2p=0, p2p=5,
             timed_out=False, output=""):
     return {"binary": binary, "fraction": 0.0, "leaky": 1.0 if patch.strip() else 0.0,
             "f2p_passed": f2p, "p2p_passed": p2p, "timed_out": timed_out,
             "patch": patch, "test_output": output}
 
-
-# ---------- categories ----------
 
 def test_solved():
     assert categorize(rollout(binary=1.0, f2p=2, p2p=5), 2, 5) == "solved"
@@ -49,14 +48,10 @@ def test_not_fixed():
     assert categorize(rollout(f2p=0, p2p=5), 2, 5) == "not_fixed"
 
 
-# ---------- removed functions ----------
-
 def test_removed_functions():
     patch = "-def fibonacci(n):\n+def fibonacci(n):\n-def binary_search(items, target):\n"
     assert removed_functions(patch) == {"binary_search"}
 
-
-# ---------- end to end on small fake result files ----------
 
 def test_analyze_and_table(tmp_path):
     results_dir = tmp_path / "heldout"

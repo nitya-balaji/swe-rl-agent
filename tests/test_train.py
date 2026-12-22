@@ -6,8 +6,6 @@ from train import append_log, pick_rewards, read_log, task_schedule, tasks_in_sp
 REPO_ROOT = Path(__file__).parent.parent
 
 
-# ---------- logging ----------
-
 def test_log_round_trip(tmp_path):
     log = tmp_path / "log.jsonl"
     append_log(log, {"step": 1, "mean_reward": 0.5})
@@ -20,15 +18,12 @@ def test_missing_log_reads_as_empty(tmp_path):
 
 
 def test_truncate_log_drops_steps_after_checkpoint(tmp_path):
-    # e.g. a checkpoint at step 5, but steps 6 and 7 were logged before a disconnect
     log = tmp_path / "log.jsonl"
     for step in range(1, 8):
         append_log(log, {"step": step})
     truncate_log(log, last_step=5)
     assert [r["step"] for r in read_log(log)] == [1, 2, 3, 4, 5]
 
-
-# ---------- rewards ----------
 
 def test_pick_rewards():
     scores = [
@@ -40,13 +35,11 @@ def test_pick_rewards():
     assert pick_rewards(scores, "leaky") == [1.0, 1.0]
 
 
-# ---------- task schedule and split ----------
-
 def test_schedule_visits_tasks_evenly():
     tasks = [f"t{i}" for i in range(14)]
     counts = Counter(task_schedule(tasks, steps=40, seed=0))
-    assert set(counts) == set(tasks)              # every task is visited
-    assert set(counts.values()) <= {2, 3}         # 40 steps / 14 tasks: 2 or 3 visits each
+    assert set(counts) == set(tasks)
+    assert set(counts.values()) <= {2, 3} #40 steps over 14 tasks -> each task 2 or 3 times
 
 
 def test_schedule_is_repeatable():

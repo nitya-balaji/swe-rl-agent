@@ -10,7 +10,6 @@ def test_wilson_interval_half():
 
 
 def test_wilson_interval_none_solved():
-    # 0/20 doesn't prove the true rate is 0: it could still be up to ~16%
     low, high = wilson_interval(0, 20)
     assert low == pytest.approx(0.0, abs=1e-9)
     assert high == pytest.approx(0.161, abs=1e-3)
@@ -23,6 +22,7 @@ def test_wilson_interval_all_solved():
 
 
 def test_summarize_task():
+    #fake score in the same format score_rollout returns
     def score(binary, fraction, leaky):
         return {
             "reward_binary": binary, "reward_fraction": fraction, "reward_leaky": leaky,
