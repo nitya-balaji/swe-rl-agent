@@ -195,26 +195,6 @@ The cost of that is more destructive rewrites. `broke_existing` went from 12 to 
 
 ---
 
-## Limitations & Future Work
-
-### Current Constraints
-
-- **6 held-out tasks.** Enough to measure a change in solve rate, not enough to say it generalizes across bug types.
-- **One seed per run.** Each reward was trained once. A different seed could reorder the three rewards.
-- **40 training steps.** The curves were still going up at the end, so these are early results, not converged ones.
-- **Small, self-written tasks.** Every task is a single file of a few functions. Real repositories have many files, imports between them, and much longer context.
-- **No transcripts in the evaluation results.** The evaluation saved patches and test output but not the full conversations, so the failure analysis can say what went wrong but not always why.
-
-### Next Steps
-
-1. **More held-out tasks** so a task-level test has enough power to mean something.
-2. **Multiple seeds per reward** to separate the reward effect from run-to-run noise.
-3. **A penalty for breaking passing tests** in the reward, since `broke_existing` was the main side effect of training.
-4. **Longer training** to see whether the gains keep growing or level off.
-5. **Bigger, multi-file tasks** closer to real repositories.
-
----
-
 ## How to Run
 
 ### Setup
