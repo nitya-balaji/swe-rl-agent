@@ -271,6 +271,7 @@ python make_plots.py          # writes the figures in results/figures/
 tasks/                  20 bug-fix tasks (buggy code, issue, hidden tests, metadata)
 mock_env.py             in-memory file system with ls / cat / cat > commands
 harness.py              prompts, command parsing, and the rollout loop
+scripted_model.py       fake model that always gives the right fix, for testing the harness
 qwen_model.py           model wrapper that returns text plus the exact token IDs
 grader.py               runs the hidden tests and computes the three rewards
 grpo.py                 log probs, advantages, LoRA setup, and the GRPO update
@@ -282,6 +283,8 @@ make_plots.py           figures for this README
 notebooks/              the Kaggle notebooks used for training and evaluation
 results/                evaluation JSONs, training logs, reports, and figures
 tests/                  unit tests
+pytest.ini              pytest settings (import path and test folder)
+requirements.txt        required packages (with pinned versions)
 ```
 
 ---
